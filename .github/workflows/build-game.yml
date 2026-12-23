@@ -1,13 +1,24 @@
-name: Build DTL Game
+name: DTL CI Build and Publish
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  packages: write
+
+concurrency:
+  group: dtl-build-main
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/tuanhah/agrou-dtltoan
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -15,21 +26,52 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Build Docker image
+      - name: Build production image
         run: |
           docker build \
-            --progress=plain \
             --platform linux/amd64 \
-            -t dtl-ma-soi:v1 .
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -t "$IMAGE:sha-$GITHUB_SHA" .
 
-      - name: Export Docker image
+      - name: Test game and voice server
         run: |
-          docker save dtl-ma-soi:v1 \
-            | gzip > dtl-game.tar.gz
+          trap 'docker logs dtl-ci; docker rm -fv dtl-ci' EXIT
 
-      - name: Upload Docker image
-        uses: actions/upload-artifact@v4
-        with:
-          name: dtl-game-image
-          path: dtl-game.tar.gz
-          retention-days: 3
+          docker run -d \
+            --name dtl-ci \
+            --init \
+            --read-only \
+            --tmpfs /tmp \
+            --cap-drop ALL \
+            --security-opt no-new-privileges:true \
+            -e DTL_VOICE_ENABLED=1 \
+            -e DTL_VOICE_WORKERS=1 \
+            -p 127.0.0.1:4174:4174 \
+            "$IMAGE:sha-$GITHUB_SHA"
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4174/healthz \
+              | jq -e '.ok == true and .voice == true'; then
+              echo "Game and voice server healthy"
+              exit 0
+            fi
+            sleep 3
+          done
+
+          exit 1
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" \
+            | docker login ghcr.io \
+              -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publish Docker image
+        run: |
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+
+          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
+          docker push "$IMAGE:main"
