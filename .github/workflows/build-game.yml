@@ -1,0 +1,31 @@
+name: Build DTL Game
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            -t dtl-ma-soi:v1 .
+
+      - name: Export Docker image
+        run: |
+          docker save dtl-ma-soi:v1 \
+            | gzip > dtl-game.tar.gz
+
+      - name: Upload Docker image
+        uses: actions/upload-artifact@v4
+        with:
+          name: dtl-game-image
+          path: dtl-game.tar.gz
+          retention-days: 3
