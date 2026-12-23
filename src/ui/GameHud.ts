@@ -19,6 +19,7 @@ import { StageClock, mountPhaseBanner } from './PhaseBanner';
 import { formatNumberVi } from './DtlLobbyModals';
 import { esc, renderMatchResult, updateResultRewardStatus } from './ResultDialog';
 import type { RoleSkillMenuController } from './RoleSkillMenu';
+import { IS_TOUCH } from './touchScreen';
 
 export interface GameHudDeps {
   net: RoomNetwork | null;
@@ -51,8 +52,8 @@ export interface GameHud {
 /** Screens too small for the side column: the player list and the chat open as drawers. */
 const COMPACT = '(max-width: 1000px), (max-height: 560px)';
 const TICK_MS = 250;
-const HAS_KEYS = !window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-const LOBBY_HINT = HAS_KEYS ? 'WASD di chuyển · Shift chạy · Space nhảy · E ngồi/đứng' : '';
+const HAS_KEYS = !IS_TOUCH;
+const LOBBY_HINT = HAS_KEYS ? 'WASD di chuyển · Shift chạy · Space nhảy · E ngồi/đứng' : 'Kéo cần để đi · Chạm ghế để ngồi · Chạm nhân vật để thả cảm xúc';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Header, player list, lobby actions, emotes and hints around the map. */
@@ -360,7 +361,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     const text = view.phase === 'LOBBY'
       ? LOBBY_HINT
       : !view.selfIsAlive
-        ? HAS_KEYS ? 'Bạn là linh hồn: WASD để bay quanh làng.' : 'Bạn là linh hồn, hãy theo dõi cả làng.'
+        ? HAS_KEYS ? 'Bạn là linh hồn: WASD để bay quanh làng.' : 'Bạn là linh hồn: chạm vào bản đồ để bay.'
         : targeting
           ? 'Chọn một người hợp lệ trên bản đồ hoặc danh sách.'
           : '';

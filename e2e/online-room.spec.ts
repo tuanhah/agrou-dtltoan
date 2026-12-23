@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { phoneProblems } from './helpers/phoneLayout';
 import { Player, act, api, connect, openInRoom, register, say } from './helpers/roomPlayers';
 
 /**
@@ -31,15 +32,13 @@ async function checkLayout(page: Page): Promise<string[]> {
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) out.push(`${boxes[i].sel} overlaps ${boxes[j].sel}`);
     }
     // Dock parts stay in their own column and inside the dock
-    // Phones held sideways have no dock: its parts stand in two columns beside the map, inside the window
+    // Phones held sideways have no dock: its parts float over the map (phoneProblems)
     const dock = shown('.gh-dock')?.r ?? new DOMRect(0, 0, innerWidth, innerHeight);
-    const map = shown('.gh-viewport')!.r;
     for (const el of document.querySelectorAll<HTMLElement>('.gh-dock button, .gh-dock select, .gh-dock small, .gh-dock b, .gh-header button, .gh-header b, .gh-header h1')) {
       const r = el.getBoundingClientRect();
       if (!r.width || el.closest('.gh-emote-box, .shv2-journal')) continue;
       const part = el.closest('.gh-dock > div, .gh-header > div') as HTMLElement;
       const slot = part.getBoundingClientRect();
-      if (!part.matches('.gh-emotes') && Math.min(slot.right, map.right) - Math.max(slot.left, map.left) > 1 && Math.min(slot.bottom, map.bottom) - Math.max(slot.top, map.top) > 1) out.push(`${part.className} covers the map`);
       if (r.left < slot.left - 2 || r.right > slot.right + 2) out.push(`${el.id || el.className || el.textContent} leaves its slot`);
       if (el.closest('.gh-dock') && (r.top < dock.top - 1 || r.bottom > dock.bottom + 1)) out.push(`${el.id || el.className || el.textContent} leaves the dock`);
     }
@@ -71,7 +70,8 @@ async function fullRoom(page: Page) {
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(200);
-      for (const p of await checkLayout(page)) problems.push(`${label} ${width}x${height}: ${p}`);
+      const found = [...(await checkLayout(page)), ...(height <= 520 ? await phoneProblems(page) : [])];
+      for (const p of found) problems.push(`${label} ${width}x${height}: ${p}`);
       await page.screenshot({ path: `test-results/${label}-${width}.png` });
     }
     await page.setViewportSize({ width: 1920, height: 1080 });

@@ -10,9 +10,11 @@ import type { GameShell } from './GameShell';
 import { openHandbook } from './Handbook';
 import { mountJournal } from './Journal';
 import { closeGameModals } from './kit/kit';
+import { mountMapPan } from './MapPan';
 import { PlayerMenuController, mountPlayerMenu } from './PlayerMenu';
 import { mountWerewolfRoleUI } from './RoleCardSystem';
 import type { SocialUI } from './SocialUI';
+import { mountTouchControls } from './TouchControls';
 
 export interface PlaygroundUIHooks {
   getUser: () => DtlUserProfile | null;
@@ -107,6 +109,9 @@ export function mountPlaygroundUI(
   place(shell.sidebar, 'vhud-board', 'cv-chat-panel');
   place(shell.actions, 'rfx-skill-menu', 'vhud-actions');
   place(shell.mapUi, 'vhud-personal-warning', 'cv-top-speaker-pill', 'shv2-public-toast', 'shv2-host', 'lg-peek-overlay');
+
+  mountMapPan(shell, scene);
+  mountTouchControls(shell, scene);
 
   if (import.meta.env.DEV && isDevToolsEnabled()) {
     void import('@/dev/DevTools').then(({ mountDevTools }) => mountDevTools(overlay, scene, ui));

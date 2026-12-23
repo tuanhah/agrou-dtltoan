@@ -33,7 +33,8 @@ import {
 } from '@/world/VillageV2Layout';
 import { WorldEnvironmentManager } from '@/world/WorldEnvironmentManager';
 import { SeatGhostLayer, SeatGhostSource } from '@/world/SeatGhostLayer';
-import { InteractionManager } from '@/interactions/InteractionManager';
+import { IS_TOUCH } from '@/ui/touchScreen';
+import { InteractionFeedback, InteractionManager } from '@/interactions/InteractionManager';
 import { SeatDefinition, SeatManager } from '@/interactions/SeatManager';
 import { SocialInteractionManager } from '@/interactions/SocialInteractionManager';
 import { EmoteDispatcher } from '@/characters/EmoteDispatcher';
@@ -251,6 +252,7 @@ export class CharacterPlayground extends Phaser.Scene {
       [this.tableObstacle],
       {
         onInteractPressed: () => this.togglePlayerSit(),
+        onStandUpNeeded: () => this.togglePlayerSit(),
         onEmoteWheelPressed: () => window.dispatchEvent(new CustomEvent('toggle-emote-wheel')),
         onCancelEmotePressed: () => this.vfx.clearCharacterEffects(this.player),
         onFootstepDust: (_x, _y, isRunning) => {
@@ -309,6 +311,7 @@ export class CharacterPlayground extends Phaser.Scene {
       } else if (this.pointTarget.getActiveSource() === 'playground') {
         this.pointTarget.clear('playground');
       }
+      if (!picked && pointer.wasTouch) this.handleGroundTap(pointer.worldX, pointer.worldY);
     });
 
     // Notify host UI that scene is ready & expose handle for review/testing
@@ -1132,10 +1135,73 @@ export class CharacterPlayground extends Phaser.Scene {
     this.vfx.triggerByName(vfxType, this.player);
   }
 
+  // --- Touch: the stick, taps on the map and the buttons beside them ---
+
+  public setTouchStick(stick: { x: number; y: number; run: boolean } | null): void {
+    this.playerController.setStick(stick);
+  }
+
+  public touchJump(): void {
+    if (!this.isSeatLocked()) this.player.startJump();
+  }
+
+  /** Same as the E key: the bench beside the character, or the ground. */
+  public touchSit(): void {
+    if (this.isSeatLocked()) return;
+    this.playerController.cancelWalk();
+    this.togglePlayerSit();
+  }
+
+  /** An eliminated player's own character is gone from the bench. */
+  public isPlayerGhost(): boolean {
+    return !this.player.visible;
+  }
+
+  /** Middle of the player's own character in page pixels. */
+  public playerPagePosition(): { x: number; y: number } {
+    const box = this.game.canvas.getBoundingClientRect();
+    const view = this.cameras.main.worldView;
+    return {
+      x: box.left + ((this.player.x - view.x) / view.width) * box.width,
+      y: box.top + ((this.player.y - 45 - view.y) / view.height) * box.height,
+    };
+  }
+
+  /** Own character: emotes. Empty bench: go and sit. Grass: go there. */
+  private handleGroundTap(x: number, y: number): void {
+    // On a phone the village is small: never ask for less than a fingertip
+    const finger = 22 / (this.cameras.main.zoom * this.scale.zoom);
+    if (Math.abs(x - this.player.x) <= Math.max(42, finger * 0.8) && y >= this.player.y - 112 && y <= this.player.y + 18) {
+      window.dispatchEvent(new CustomEvent('dtl-self-tap'));
+      return;
+    }
+    if (this.isSeatLocked()) return;
+    const reach = Math.max(46, finger);
+    const seat = this.seatManager
+      .getSeats()
+      .filter((s) => !s.occupiedBy)
+      .map((s) => ({ s, d: Math.hypot(s.x - x, s.y - 14 - y) }))
+      .filter((c) => c.d <= reach)
+      .sort((a, b) => a.d - b.d)[0]?.s;
+    if (!seat) {
+      this.vfx.playWalkingDust(x, y);
+      this.playerController.walkTo({ x, y });
+      return;
+    }
+    this.vfx.playWalkingDust(seat.x, seat.y);
+    this.playerController.walkTo({ x: seat.standX, y: seat.standY }, () => {
+      if (this.isSeatLocked() || Math.hypot(seat.x - this.player.x, seat.y - this.player.y) > 110) return;
+      this.applySeatFeedback(this.interactionManager.trySitInSpecificSeat(this.player, seat.seatId));
+    });
+  }
+
   public togglePlayerSit(): void {
     // Seats are server-assigned for the whole round: no standing up or seat swapping.
     if (this.isSeatLocked()) return;
-    const res = this.interactionManager.tryToggleSit(this.player);
+    this.applySeatFeedback(this.interactionManager.tryToggleSit(this.player));
+  }
+
+  private applySeatFeedback(res: InteractionFeedback): void {
     if (res.type === 'sit' && res.seat) {
       this.vfx.playWalkingDust(res.seat.x, res.seat.y);
       this.vfx.sfx.playSit();
@@ -1552,12 +1618,12 @@ export class CharacterPlayground extends Phaser.Scene {
 
     // 2. Update interaction highlight for nearest seat or seated floor posture
     const nearestSeat = this.interactionManager.getNearestInteractableSeat(this.player);
-    if (seatLocked) {
+    if (seatLocked || (IS_TOUCH && (this.player.stateMachine.isSeated || this.player.stateMachine.isOnFloor))) {
       this.vfx.setInteractionHighlight(false);
     } else if (this.player.stateMachine.isOnFloor) {
       this.vfx.setInteractionHighlight(true, this.player.x, this.player.y, 'Nhấn E để đứng dậy');
     } else if (nearestSeat) {
-      const label = this.player.stateMachine.isSeated ? 'Nhấn E để đứng dậy' : 'Nhấn E để ngồi';
+      const label = this.player.stateMachine.isSeated ? 'Nhấn E để đứng dậy' : IS_TOUCH ? 'Chạm ghế để ngồi' : 'Nhấn E để ngồi';
       this.vfx.setInteractionHighlight(true, nearestSeat.x, nearestSeat.y, label);
     } else {
       this.vfx.setInteractionHighlight(false);

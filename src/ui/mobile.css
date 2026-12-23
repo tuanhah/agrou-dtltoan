@@ -200,7 +200,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   dialog.dtl-ri-dialog .dtl-ri-gold-btn { min-height: 44px; }
 }
 
-/* ===== In the game, sideways: controls left and right, the village between them from top to bottom ===== */
+/* ===== In the game, sideways: the village fills the screen, the controls float over its two sides ===== */
 @media (max-height: 520px) and (min-width: 561px) {
   .gh { padding-left: max(5px, var(--sl)); padding-right: max(5px, var(--sr)); padding-bottom: max(5px, calc(var(--sb) - 12px)); }
   .gh > :is(.gh-sidebar, .vp) { right: max(5px, var(--sr)); }
@@ -212,62 +212,77 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .gh .phase-banner { left: 0; right: 0; width: max-content; max-width: calc(100% - 116px); margin: 0 auto; transform: none; }
   .bot-match .gh .gh-map-hint { display: none; }
 }
-@media (max-height: 520px) and (min-width: 561px) and (min-aspect-ratio: 2/1) {
+@media (max-height: 520px) and (min-width: 561px) {
   .gh {
     --side: clamp(124px, 16vw, 150px);
     grid-template: auto auto minmax(0, 1fr) auto / var(--side) minmax(0, 1fr) var(--side); gap: 6px;
   }
   .gh .gh-header, .gh .gh-world, .gh .gh-dock { display: contents; }
-  .gh::before, .gh::after { content: ''; grid-row: 1 / -1; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(#4d3622, #2a231a); box-shadow: 0 2px 10px #0006; }
-  .gh::before { grid-column: 1; }
-  .gh::after { grid-column: 3; }
-  .gh :is(.gh-brand, .gh-phase, .gh-self, .gh-voice) { grid-column: 1; z-index: 1; margin: 0 6px; }
-  .gh :is(.gh-header-right, .gh-actions) { grid-column: 3; z-index: 1; margin: 0 6px; }
-  .gh .gh-viewport { grid-area: 1 / 2 / -1 / 3; grid-template: 100% / 100%; }
+  .gh :is(.gh-brand, .gh-phase, .gh-self, .gh-voice) { grid-column: 1; z-index: 1; margin: 0; }
+  .gh :is(.gh-header-right, .gh-actions) { grid-column: 3; z-index: 1; margin: 0; }
+  .gh .gh-viewport { position: absolute; inset: 0; z-index: 0; display: block; border: 0; border-radius: 0; box-shadow: none; }
 
-  /* Up to 12% larger than the slot: only trees at the edges of the picture are lost */
-  .gh .gh-map, .gh .gh-map-ui { --map-w: min(max(100cqw, 100cqh * var(--map-ratio)), 1.12 * min(100cqw, 100cqh * var(--map-ratio))); }
-  .gh .gh-map { width: var(--map-w); }
-  .gh .gh-map-ui { inset: max(0px, (var(--map-w) / var(--map-ratio) - 100cqh) / 2) max(0px, (var(--map-w) - 100cqw) / 2); }
+  /* As wide as the screen: some sky and grass above and below are out of view, --pan moves them in (MapPan.ts) */
+  .gh .gh-map { --map-w: min(max(100cqw, 100cqh * var(--map-ratio)), 100cqh * var(--map-ratio) / 0.68); }
+  .gh .gh-map { position: absolute; left: calc((100cqw - var(--map-w)) / 2); top: calc(-1 * var(--pan, 0px)); width: var(--map-w); overflow: visible; }
+  .gh .gh-map-ui { inset: var(--pan, 0px) auto auto calc((var(--map-w) - 100cqw) / 2); width: 100cqw; height: 100cqh; }
+  .gh .jscene-layer { inset: var(--pan, 0px) auto auto calc((var(--map-w) - 100cqw) / 2); width: 100cqw; height: 100cqh; }
+  .gh .jscene-controls { right: max(10px, var(--sr)); }
+  /* The verdict is told by the scene itself */
+  .dtl-judgment-active .gh :is(.gh-actions, .gh-voice) { visibility: hidden; }
+  /* Notes on the map keep out of the two columns */
+  .gh { --edge-l: calc(max(5px, var(--sl)) + var(--side) + 8px); --edge-r: calc(max(5px, var(--sr)) + var(--side) + 8px); }
+  .gh .phase-banner { max-width: calc(100% - 2 * max(var(--edge-l), var(--edge-r))); }
+  .gh :is(.shv2-host, .cine-skip, .cv-top-speaker-pill) { right: var(--edge-r); }
+  .gh .vhud-personal-warning { left: var(--edge-l); }
 
   /* Left: room, clock, self, voice */
-  .gh .gh-brand { grid-row: 1; margin-top: 7px; }
+  .gh :is(.gh-brand, .gh-phase, .gh-self-card, .gh-role-card, .shv2-panel, .vhud-board-actions, .gh-lobby-actions small, .gh-wait) { border: 1px solid #b48b5380; border-radius: 9px; background: #1d1711cc; }
+  .gh .gh-brand { grid-row: 1; padding: 4px 8px; }
   .gh .gh-room { padding: 0; border: 0; }
   .gh .gh-room h1 { font-size: 14px; }
   .gh .gh-code { gap: 1px; font-size: 10.5px; letter-spacing: -0.2px; }
   .gh .gh-icon.small { width: 24px; height: 28px; margin: -5px 0; }
   .gh.in-match .gh-brand { display: none; }
   .gh .gh-phase { grid-row: 2; flex-wrap: wrap; gap: 1px 6px; padding: 5px 7px; }
-  .gh.in-match .gh-phase { grid-row: 1 / 3; margin-top: 7px; }
+  .gh:not(.in-match) :is(.gh-phase small, .gh-self) { display: none; }
+  .gh.in-match .gh-phase { grid-row: 1 / 3; }
   .gh .gh-phase small { font-size: 11px; line-height: 1.25; white-space: normal; }
   .gh .gh-phase time { flex: 1 0 100%; padding: 0; border: 0; text-align: center; font-size: 21px; line-height: 1.15; }
-  .gh .gh-self { grid-row: 3; align-self: center; }
+  .gh .gh-self { grid-row: 3; align-self: start; padding: 0; }
+  .gh .gh-role-card { width: 100%; padding: 4px 6px; }
   .gh .gh-avatar { width: 36px; height: 36px; }
   .gh .gh-self-card { gap: 7px; width: 100%; min-height: 40px; }
   .gh .gh-self-card b { font-size: 13px; }
   .gh .gh-role-card { gap: 7px; }
   .gh .gh-role-art { width: 34px; }
   .gh .gh-link { min-height: 30px; }
-  .gh .gh-voice { grid-row: 4; margin-bottom: 7px; padding: 0; border: 0; }
+  .gh .gh-voice { grid-row: 3 / 5; align-self: start; padding: 0; border: 0; }
+  .gh.in-match .gh-voice { grid-row: 4; align-self: end; margin-bottom: 56px; }
   .gh .cv-voice-dock { display: grid; grid-template-columns: 1fr 1fr 34px; align-items: start; gap: 5px 2px; }
-  .gh .cv-art-control { min-width: 0; font-size: 9.5px !important; }
-  .gh .cv-art-control img { width: 38px; height: 38px; }
+  .gh .cv-art-control { min-width: 0; }
+  .gh .cv-art-control span { display: none; }
+  .gh .cv-art-control img { width: 42px; height: 42px; filter: drop-shadow(0 2px 3px #000a); }
   .gh .cv-voice-side { display: contents; }
   .gh .cv-btn-sound { width: 34px; height: 38px; }
-  .gh .cv-voice-side select { grid-column: 1 / -1; height: 34px; min-height: 34px; }
-  .gh .cv-hold-btn { grid-column: 1 / -1; min-height: 42px; text-align: center; font-size: 13px !important; font-weight: 700 !important; }
+  /* The hold button and the sound panel choose the mode */
+  .gh .cv-voice-side select { display: none; }
+  .gh .cv-hold-btn { grid-column: 1 / -1; min-height: 40px; border-radius: 20px; background: #22352be6; text-align: center; font-size: 13px !important; font-weight: 700 !important; }
   .gh .cv-hold-btn:disabled { display: none; }
 
   /* Right: lists and menu above, what to do now below, under the thumb */
-  .gh .gh-header-right { grid-row: 1 / 3; align-self: start; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px 0; margin-top: 7px; justify-items: center; }
+  .gh .gh-header-right { grid-row: 1 / 3; align-self: start; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px 0; justify-items: center; }
   .gh .gh-toggle { grid-column: span 5; justify-self: stretch; min-height: 36px; padding: 0; font-size: 11.5px !important; }
   .gh #gh-open-roster { grid-column: span 7; margin-right: 4px; }
   .gh .gh-header-right .gh-icon { grid-column: span 3; width: min(100%, 36px); height: 36px; }
   /* Taller than the column only with a notice on show: then it scrolls instead of covering the menu */
-  .gh .gh-actions { grid-row: 3 / 5; display: flex; flex-direction: column; min-height: 0; margin-bottom: 7px; padding: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }
+  .gh .gh-actions { grid-row: 3 / 5; display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }
   .gh .gh-actions::before { content: ''; margin-top: auto; }
   .gh .gh-actions > * { flex: none; }
-  .gh .shv2-panel { position: static; }
+  .gh .shv2-panel { position: static; padding: 6px; }
+  .gh .shv2-panel:empty { display: none; }
+  .gh .vhud-board-actions { padding: 6px; }
+  .gh .gh-lobby-actions small, .gh .gh-wait { display: block; margin-top: 4px; padding: 3px 6px; }
   .gh .gh-btn-row { flex-direction: column; gap: 5px; }
   .gh .gh-btn { flex: none; width: 100%; max-width: none; min-height: 46px; padding: 4px 6px 6px; font-size: 13.5px !important; }
   .gh .gh-lobby-actions small { font-size: 11px; line-height: 1.25; }
@@ -294,11 +309,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .gh .shv2-journal-content { bottom: auto; top: calc(100% + 5px); width: 250px; max-height: 170px; }
   .gh .cv-top-speaker-pill { top: 48px; }
 
-  /* On the map: emotes in one corner, notes along the edges */
-  .gh .gh-emotes { grid-area: 4 / 2; justify-self: start; align-self: end; position: relative; z-index: 5; margin: 0 0 6px 6px; padding: 0; border: 0; }
-  .gh .gh-emote-toggle { width: 44px; height: 44px; border-radius: 50%; background: #2f4638e6; }
-  .gh .gh-emote-box { left: 0; transform: none; width: 268px; }
-  .gh .gh-map-hint { left: 56px; bottom: 8px; max-width: calc(100% - 64px); }
+  .gh .gh-emotes { display: none; }
+  .gh.gh .gh-map-hint { top: 8px; bottom: auto; left: 50%; width: max-content; max-width: calc(100% - 2 * max(var(--edge-l), var(--edge-r))); transform: translateX(-50%); }
+  .gh.in-match .gh-map-hint { top: auto; bottom: 8px; }
+  .gh .tc-stick { left: calc(max(5px, var(--sl)) + 4px); bottom: max(6px, calc(var(--sb) - 12px)); }
+  .gh .tc.locked .tc-buttons { left: max(5px, var(--sl)); bottom: max(5px, calc(var(--sb) - 12px)); }
+  .gh .gh-actions .tc-buttons { order: 0; position: static; justify-content: space-between; gap: 4px; }
+  .gh .gh-actions .tc-btn { width: 46px; height: 46px; }
   .gh .shv2-host { bottom: 6px; }
   .gh .shv2-host-btn { min-height: 32px; }
 
@@ -306,8 +323,55 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .gh > :is(.gh-sidebar, .vp) { top: 5px; bottom: max(5px, calc(var(--sb) - 12px)); right: calc(max(5px, var(--sr)) + var(--side) + 6px); width: min(330px, 56vw); }
   .jr { top: 5px; right: calc(max(5px, var(--sr)) + 156px); bottom: 5px; }
 }
-@media (max-height: 520px) and (min-width: 561px) and (min-aspect-ratio: 2/1) and (max-width: 800px) {
+@media (max-height: 520px) and (min-width: 561px) and (max-width: 800px) {
   .gh .gh-toggle { font-size: 10.5px !important; }
-  .gh .cv-art-control { font-size: 8.5px !important; }
   .gh .shv2-line-head span, .gh .shv2-text-btn { font-size: 10.5px !important; white-space: nowrap; }
+}
+
+/* ===== Touch: stick, buttons and the ring of emotes ===== */
+.gh.touch { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.gh.touch input { -webkit-user-select: text; user-select: text; }
+.tc { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.tc[hidden], .tc-ring[hidden] { display: none; }
+.tc-stick { position: absolute; left: 8px; bottom: 8px; width: 108px; height: 108px; border: 2px solid #e8c98a99; border-radius: 50%; background: #14231c80; pointer-events: auto; touch-action: none; }
+.tc-stick i { position: absolute; inset: 29px; border: 2px solid #f3dca6; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #a5794a, #5e3f22); box-shadow: 0 2px 6px #0008; }
+.tc-stick.on { background: #14231cb3; }
+.tc-stick.run { border-color: #ffd977; box-shadow: 0 0 10px #ffd97788; }
+.tc-buttons { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 7px; }
+.tc-btn { width: 50px; height: 50px; padding: 0; border: 2px solid #e8c98a; border-radius: 50%; background: #2f4638e6; color: #fff3d2; font-size: 12.5px !important; font-weight: 700 !important; pointer-events: auto; touch-action: manipulation; }
+.tc-btn b { font-size: 25px; line-height: 1; }
+.tc-btn:active { transform: scale(0.93); background: #47684f; }
+.tc.locked :is(.tc-stick, .tc-walk) { display: none; }
+/* In a match the right corner belongs to the match's own buttons */
+.tc.locked .tc-buttons { right: auto; left: 8px; }
+.tc-ring { position: fixed; inset: 0; z-index: 60; background: #0a120e59; touch-action: none; }
+.tc-ring button { position: absolute; left: calc(var(--x) + var(--dx)); top: calc(var(--y) + var(--dy)); width: 48px; height: 48px; margin: -24px; padding: 0; border: 2px solid #e8c98a; border-radius: 50%; background: linear-gradient(#425441, #21372d); box-shadow: 0 3px 8px #0009; font-size: 24px; line-height: 1; animation: tc-pop 0.16s ease-out; }
+.tc-ring button:active { background: #6b8a5f; }
+@keyframes tc-pop { from { transform: translate(calc(var(--dx) * -0.6), calc(var(--dy) * -0.6)) scale(0.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tc-ring button { animation: none; } }
+.gh.touch .cv-hold-btn kbd { display: none; }
+.gh.touch.touch-used:not(.in-match) .gh-map-hint { display: none; }
+.gh.touch:not(.in-match) .gh-map-hint { top: 8px; bottom: auto; left: 50%; width: max-content; max-width: calc(100% - 16px); transform: translateX(-50%); }
+@media (max-width: 1000px), (max-height: 560px) {
+  .gh.touch .gh-emotes { display: none; }
+}
+@media (max-width: 800px) and (max-height: 520px) {
+  .tc-stick { width: 92px; height: 92px; }
+  .tc-stick i { inset: 24px; }
+  .tc-btn { width: 46px; height: 46px; }
+}
+/* Browser bars open: the lowest screens */
+@media (max-height: 335px) and (min-width: 561px) {
+  .gh .gh-phase time { font-size: 17px; }
+  .gh .gh-phase { padding: 3px 7px; }
+  .gh .gh-role-card { padding: 2px 6px; }
+  .gh .gh-role-art { width: 28px; }
+  .gh .gh-link { min-height: 24px; }
+  .gh .cv-art-control img { width: 38px; height: 38px; }
+  .gh .cv-hold-btn { min-height: 36px; }
+  .gh .cv-voice-dock { gap: 3px 2px; }
+  .gh.in-match .gh-voice { margin-bottom: 50px; }
+  .tc-stick { width: 88px; height: 88px; }
+  .tc-stick i { inset: 23px; }
+  .tc-btn { width: 46px; height: 46px; }
 }

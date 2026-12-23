@@ -1,3 +1,4 @@
+import { IS_TOUCH } from './touchScreen';
 import { dtlAudio } from '@/audio/DtlAudioEngine';
 import { getCharacterDefinition } from '@/characters/CharacterRegistry';
 import { WebAudioVoiceChatAdapter } from '@/multiplayer/VoiceChatManager';
@@ -361,10 +362,12 @@ export function mountChatVoiceHud(
     // 3. Mode select & PTT hold button
     selMode.value = state.mode;
     selMode.disabled = silent || micState === 'forbidden-by-phase' || micState === 'disconnected';
-    btnHold.disabled = !micVisualOn || state.mode !== 'ptt';
+    btnHold.disabled = IS_TOUCH
+      ? silent || micState === 'forbidden-by-phase' || micState === 'disconnected'
+      : !micVisualOn || state.mode !== 'ptt';
     btnHold.classList.toggle('active', tx && state.mode === 'ptt');
     (btnHold.querySelector('span') as HTMLElement).textContent =
-      state.mode === 'open'
+      state.mode === 'open' && !IS_TOUCH
         ? micVisualOn
           ? 'Mic mở'
           : 'Đang tắt mic'
@@ -399,7 +402,7 @@ export function mountChatVoiceHud(
         ledColor = '#a6f8b5';
         break;
       case 'ready':
-        statusText = 'Sẵn sàng · Giữ V để nói';
+        statusText = IS_TOUCH ? 'Sẵn sàng · Giữ nút để nói' : 'Sẵn sàng · Giữ V để nói';
         ledColor = '#a6de8a';
         break;
       default:
@@ -499,7 +502,7 @@ export function mountChatVoiceHud(
     } else if (!state.hearEnabled) {
       typingEl.textContent = 'Đã tắt nghe voice';
     } else {
-      typingEl.textContent = 'Kênh thảo luận mở · Giữ V để nói';
+      typingEl.textContent = IS_TOUCH ? 'Kênh thảo luận mở · Giữ nút để nói' : 'Kênh thảo luận mở · Giữ V để nói';
     }
 
     if (primary && !scene.judgmentScene?.isActive()) {
@@ -753,6 +756,16 @@ export function mountChatVoiceHud(
     });
   };
 
+  /** A finger is on the hold button; it may lift while the browser still asks for the microphone. */
+  let holdWanted = false;
+  /** On a touch screen the button is always there: it turns the microphone on and picks "hold to talk" itself. */
+  const touchHold = async () => {
+    holdWanted = true;
+    if (state.mode !== 'ptt') voiceSettings.set({ mode: 'ptt' });
+    if (!state.micEnabled) await handleToggleMic();
+    if (holdWanted) pressPTT();
+  };
+
   const pressPTT = () => {
     if (btnHold.disabled) return;
     if (!state.holding) {
@@ -762,6 +775,7 @@ export function mountChatVoiceHud(
   };
 
   const releasePTT = () => {
+    holdWanted = false;
     if (state.holding) {
       updateState({ holding: false });
     }
@@ -817,7 +831,8 @@ export function mountChatVoiceHud(
     } catch {
       // Ignore synthetic pointer events without active pointerId
     }
-    pressPTT();
+    if (IS_TOUCH) void touchHold();
+    else pressPTT();
   });
   for (const evName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
     btnHold.addEventListener(evName, releasePTT);

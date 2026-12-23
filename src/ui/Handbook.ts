@@ -24,7 +24,7 @@ const who = (src: string, name: string, x: number, attrs = '') =>
 const PAGES: Page[] = [
   {
     title: 'Đi quanh làng',
-    text: '<b>WASD</b> hoặc phím mũi tên để đi, <b>Shift</b> để chạy, <b>Space</b> để nhảy. Trên điện thoại, bạn được xếp sẵn vào ghế của mình.',
+    text: '<b>WASD</b> hoặc phím mũi tên để đi, <b>Shift</b> để chạy, <b>Space</b> để nhảy. Trên điện thoại: kéo cần tròn ở góc bản đồ, hoặc chạm vào chỗ muốn đến.',
     stage: `<img class="hb-walker" src="${M}/idle_south.png" alt="Nhân vật của bạn" /><p class="hb-tip">Thử đi: bấm phím hoặc chạm vào bãi cỏ</p>`,
     done: 'Đi vững rồi! Khi ván bắt đầu, mọi người còn sống đều ngồi quanh bếp lửa.',
     setup: (stage, done) => {
@@ -60,7 +60,7 @@ const PAGES: Page[] = [
   },
   {
     title: 'Ngồi, đứng và bày tỏ',
-    text: 'Đến gần một ghế rồi bấm <b>E</b> để ngồi hoặc đứng. Phím <b>1–9, 0</b> hay nút cảm xúc cho nhân vật vẫy, thích, thả tim… Trong ván, bạn vẫn bày tỏ được khi ngồi.',
+    text: 'Đến gần một ghế rồi bấm <b>E</b> để ngồi hoặc đứng; trên điện thoại, chạm vào ghế để đến ngồi và chạm vào nhân vật của mình để chọn cảm xúc. Phím <b>1–9, 0</b> hay nút cảm xúc cho nhân vật vẫy, thích, thả tim… Trong ván, bạn vẫn bày tỏ được khi ngồi.',
     stage: `<img class="hb-actor" src="${F}/idle_south.png" alt="Nhân vật nữ" /><div class="hb-bar">${gameButton({ label: 'Ngồi (E)', small: true, attrs: 'data-pose="chair_east"' })}${gameButton({ label: 'Thích', small: true, attrs: 'data-pose="like_east_hold"' })}${gameButton({ label: 'Thả tim', small: true, attrs: 'data-pose="heart_east_release"' })}${gameButton({ label: 'Suy nghĩ', small: true, attrs: 'data-pose="think_east_hold"' })}</div>`,
     done: 'Đẹp lắm! Một cái gật đầu đúng lúc đôi khi hơn cả lời nói.',
     setup: (stage, done) => {

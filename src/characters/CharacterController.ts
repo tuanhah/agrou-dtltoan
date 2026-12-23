@@ -10,6 +10,7 @@ import {
   RoomBounds,
   vectorToDirection8,
 } from './MovementMath';
+import { findWalkPath, Point } from './WalkPath';
 
 export type { ObstacleEllipse, RoomBounds };
 export { normalizeInput, resolveCollision, vectorToDirection8 };
@@ -47,6 +48,8 @@ export interface ControllerCallbacks {
   onInteractPressed?: () => void;
   onEmoteWheelPressed?: () => void;
   onCancelEmotePressed?: () => void;
+  /** A touch wants to move a character that sits. */
+  onStandUpNeeded?: () => void;
   onFootstepDust?: (x: number, y: number, isRunning: boolean) => void;
 }
 
@@ -87,6 +90,8 @@ export class CharacterController {
   private keyboardBound = false;
   /** Seat-locked rounds: no walking, running, jumping or stand-up; seated emotes still allowed. */
   private locomotionLocked = false;
+  private stick: { x: number; y: number; run: boolean } | null = null;
+  private walk: { to: Point; path: Point[] | null; stuckMs: number; onArrive?: () => void } | null = null;
 
   constructor(
     character: Character,
@@ -112,6 +117,8 @@ export class CharacterController {
       this.vx = 0;
       this.vy = 0;
       this.character.previewLocomotion = false;
+      this.stick = null;
+      this.walk = null;
     }
     this.locomotionLocked = locked;
   }
@@ -181,7 +188,55 @@ export class CharacterController {
     return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
   }
 
+  /** The on-screen stick; null when the finger is lifted. */
+  public setStick(stick: { x: number; y: number; run: boolean } | null): void {
+    this.stick = this.locomotionLocked ? null : stick;
+    if (this.stick) this.walk = null;
+  }
+
+  /** Walks around obstacles to a tapped place. */
+  public walkTo(to: Point, onArrive?: () => void): void {
+    if (!this.locomotionLocked) this.walk = { to, path: null, stuckMs: 0, onArrive };
+  }
+
+  public cancelWalk(): void {
+    this.walk = null;
+  }
+
+  /** One step of the stick or of a tapped walk; false when neither is in use. */
+  private stepTouch(deltaMs: number): boolean {
+    if (!this.stick && !this.walk) return false;
+    const sm = this.character.stateMachine;
+    if (sm.isSeated || sm.isOnFloor) this.callbacks.onStandUpNeeded?.();
+    if (!sm.canMove() || this.character.isAligningSeat) {
+      this.stepMovement(deltaMs, 0, 0, false);
+      return true;
+    }
+    if (this.stick) {
+      this.stepMovement(deltaMs, this.stick.x, this.stick.y, this.stick.run);
+      return true;
+    }
+    const walk = this.walk!;
+    const { x, y } = this.character;
+    walk.path ??= findWalkPath({ x, y }, walk.to, this.bounds, this.obstacles, this.config.characterRadius);
+    while (walk.path.length && Math.hypot(walk.path[0].x - x, walk.path[0].y - y) < 10) walk.path.shift();
+    const next = walk.path[0];
+    if (!next || walk.stuckMs > 500) {
+      this.walk = null;
+      this.stepMovement(deltaMs, 0, 0, false);
+      walk.onArrive?.();
+      return true;
+    }
+    const last = walk.path[walk.path.length - 1];
+    const run = walk.path.length > 1 || Math.hypot(last.x - x, last.y - y) > 130;
+    // The ground is seen at an angle: steps up and down the screen are shorter
+    this.stepMovement(deltaMs, next.x - x, (next.y - y) / 0.46, run);
+    walk.stuckMs = Math.hypot(this.character.x - x, this.character.y - y) < 0.2 ? walk.stuckMs + deltaMs : 0;
+    return true;
+  }
+
   public updateFromKeyboard(deltaMs: number): void {
+    if (this.stepTouch(deltaMs)) return;
     if (!this.keys) return;
     if (this.isTypingInInput()) {
       this.stepMovement(deltaMs, 0, 0, false);
