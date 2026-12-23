@@ -1,0 +1,3 @@
+- Node model tests passed (14 role entries, locked/hold/cancel, target eligibility, pending/ACK reject/stale request, stock, dual selection, white wolf even night, hunter, vote).
+- New four icon PNGs checked 384×384/alpha; JS syntax checked, standalone inline JS parsed.
+- Rendered and visually inspected full scene and 3 UI states. Browser interaction and actual game server integration not tested. Demo's eligibility/phase mapping and ACK are illustrative. Timer static. Actual permission/privacy and role behavior require server-side integration and multiplayer tests.

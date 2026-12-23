@@ -1,0 +1,976 @@
+{
+  "version": "1.0.0",
+  "game": "AGROU",
+  "size": {
+    "width": 384,
+    "height": 384
+  },
+  "anchor": {
+    "x": 192,
+    "y": 352
+  },
+  "directions": [
+    "east",
+    "southeast",
+    "south",
+    "southwest",
+    "west",
+    "northwest",
+    "north",
+    "northeast"
+  ],
+  "frames": {
+    "male": {
+      "seated": {
+        "east": {
+          "file": "assets/frames/male_seated_east.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 313,
+            "y": 192
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 0,
+            "w": 311,
+            "h": 315,
+            "row": 0,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 126,
+            "y": 72,
+            "w": 190,
+            "h": 281
+          },
+          "annotationDistancePx": 0
+        },
+        "southeast": {
+          "file": "assets/frames/male_seated_southeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 302,
+            "y": 250
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 0,
+            "w": 312,
+            "h": 315,
+            "row": 0,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 126,
+            "y": 73,
+            "w": 178,
+            "h": 280
+          },
+          "annotationDistancePx": 0
+        },
+        "south": {
+          "file": "assets/frames/male_seated_south.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 186,
+            "y": 263
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 0,
+            "w": 312,
+            "h": 315,
+            "row": 0,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 126,
+            "y": 73,
+            "w": 134,
+            "h": 280
+          },
+          "annotationDistancePx": 0
+        },
+        "southwest": {
+          "file": "assets/frames/male_seated_southwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 99,
+            "y": 255
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 0,
+            "w": 312,
+            "h": 315,
+            "row": 0,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 99,
+            "y": 74,
+            "w": 161,
+            "h": 279
+          },
+          "annotationDistancePx": 0
+        },
+        "west": {
+          "file": "assets/frames/male_seated_west.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 70,
+            "y": 194
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 315,
+            "w": 311,
+            "h": 315,
+            "row": 1,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 68,
+            "y": 73,
+            "w": 187,
+            "h": 280
+          },
+          "annotationDistancePx": 0
+        },
+        "northwest": {
+          "file": "assets/frames/male_seated_northwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 80,
+            "y": 165
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 315,
+            "w": 312,
+            "h": 315,
+            "row": 1,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 78,
+            "y": 77,
+            "w": 180,
+            "h": 276
+          },
+          "annotationDistancePx": 0
+        },
+        "north": {
+          "file": "assets/frames/male_seated_north.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 261,
+            "y": 161
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 315,
+            "w": 312,
+            "h": 315,
+            "row": 1,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 120,
+            "y": 78,
+            "w": 151,
+            "h": 275
+          },
+          "annotationDistancePx": 0
+        },
+        "northeast": {
+          "file": "assets/frames/male_seated_northeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 303,
+            "y": 164
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 315,
+            "w": 312,
+            "h": 315,
+            "row": 1,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 126,
+            "y": 76,
+            "w": 180,
+            "h": 277
+          },
+          "annotationDistancePx": 0
+        }
+      },
+      "standing": {
+        "east": {
+          "file": "assets/frames/male_standing_east.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 308,
+            "y": 180
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 630,
+            "w": 311,
+            "h": 315,
+            "row": 2,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 128,
+            "y": 68,
+            "w": 183,
+            "h": 285
+          },
+          "annotationDistancePx": 0
+        },
+        "southeast": {
+          "file": "assets/frames/male_standing_southeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 299,
+            "y": 225
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 630,
+            "w": 312,
+            "h": 315,
+            "row": 2,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 126,
+            "y": 66,
+            "w": 177,
+            "h": 287
+          },
+          "annotationDistancePx": 0
+        },
+        "south": {
+          "file": "assets/frames/male_standing_south.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 182,
+            "y": 238
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 630,
+            "w": 312,
+            "h": 315,
+            "row": 2,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 126,
+            "y": 66,
+            "w": 132,
+            "h": 287
+          },
+          "annotationDistancePx": 0
+        },
+        "southwest": {
+          "file": "assets/frames/male_standing_southwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 100,
+            "y": 237
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 630,
+            "w": 312,
+            "h": 315,
+            "row": 2,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 96,
+            "y": 66,
+            "w": 164,
+            "h": 287
+          },
+          "annotationDistancePx": 0
+        },
+        "west": {
+          "file": "assets/frames/male_standing_west.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 85,
+            "y": 180
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 945,
+            "w": 311,
+            "h": 316,
+            "row": 3,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 83,
+            "y": 71,
+            "w": 169,
+            "h": 282
+          },
+          "annotationDistancePx": 0
+        },
+        "northwest": {
+          "file": "assets/frames/male_standing_northwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 95,
+            "y": 145
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 945,
+            "w": 312,
+            "h": 316,
+            "row": 3,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 91,
+            "y": 70,
+            "w": 171,
+            "h": 283
+          },
+          "annotationDistancePx": 0
+        },
+        "north": {
+          "file": "assets/frames/male_standing_north.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 262,
+            "y": 148
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 945,
+            "w": 312,
+            "h": 316,
+            "row": 3,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 128,
+            "y": 71,
+            "w": 138,
+            "h": 282
+          },
+          "annotationDistancePx": 0
+        },
+        "northeast": {
+          "file": "assets/frames/male_standing_northeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 290,
+            "y": 146
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 945,
+            "w": 312,
+            "h": 316,
+            "row": 3,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/male_point_atlas.png",
+          "opaqueBounds": {
+            "x": 124,
+            "y": 69,
+            "w": 167,
+            "h": 284
+          },
+          "annotationDistancePx": 3
+        }
+      }
+    },
+    "female": {
+      "seated": {
+        "east": {
+          "file": "assets/frames/female_seated_east.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 308,
+            "y": 209
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 0,
+            "w": 311,
+            "h": 315,
+            "row": 0,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 115,
+            "y": 88,
+            "w": 195,
+            "h": 265
+          },
+          "annotationDistancePx": 0
+        },
+        "southeast": {
+          "file": "assets/frames/female_seated_southeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 288,
+            "y": 259
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 0,
+            "w": 312,
+            "h": 315,
+            "row": 0,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 114,
+            "y": 88,
+            "w": 176,
+            "h": 265
+          },
+          "annotationDistancePx": 1
+        },
+        "south": {
+          "file": "assets/frames/female_seated_south.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 221,
+            "y": 250
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 0,
+            "w": 312,
+            "h": 315,
+            "row": 0,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 116,
+            "y": 87,
+            "w": 149,
+            "h": 266
+          },
+          "annotationDistancePx": 0
+        },
+        "southwest": {
+          "file": "assets/frames/female_seated_southwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 91,
+            "y": 261
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 0,
+            "w": 312,
+            "h": 315,
+            "row": 0,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 88,
+            "y": 87,
+            "w": 184,
+            "h": 266
+          },
+          "annotationDistancePx": 0
+        },
+        "west": {
+          "file": "assets/frames/female_seated_west.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 79,
+            "y": 207
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 315,
+            "w": 311,
+            "h": 315,
+            "row": 1,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 76,
+            "y": 90,
+            "w": 194,
+            "h": 263
+          },
+          "annotationDistancePx": 0
+        },
+        "northwest": {
+          "file": "assets/frames/female_seated_northwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 85,
+            "y": 174
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 315,
+            "w": 312,
+            "h": 315,
+            "row": 1,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 82,
+            "y": 93,
+            "w": 187,
+            "h": 260
+          },
+          "annotationDistancePx": 0
+        },
+        "north": {
+          "file": "assets/frames/female_seated_north.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 269,
+            "y": 166
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 315,
+            "w": 312,
+            "h": 315,
+            "row": 1,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 120,
+            "y": 92,
+            "w": 157,
+            "h": 261
+          },
+          "annotationDistancePx": 0
+        },
+        "northeast": {
+          "file": "assets/frames/female_seated_northeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 291,
+            "y": 176
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 315,
+            "w": 312,
+            "h": 315,
+            "row": 1,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 115,
+            "y": 91,
+            "w": 180,
+            "h": 262
+          },
+          "annotationDistancePx": 0
+        }
+      },
+      "standing": {
+        "east": {
+          "file": "assets/frames/female_standing_east.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 308,
+            "y": 189
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 630,
+            "w": 311,
+            "h": 315,
+            "row": 2,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 120,
+            "y": 75,
+            "w": 189,
+            "h": 278
+          },
+          "annotationDistancePx": 0
+        },
+        "southeast": {
+          "file": "assets/frames/female_standing_southeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 288,
+            "y": 236
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 630,
+            "w": 312,
+            "h": 315,
+            "row": 2,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 118,
+            "y": 75,
+            "w": 175,
+            "h": 278
+          },
+          "annotationDistancePx": 0
+        },
+        "south": {
+          "file": "assets/frames/female_standing_south.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 227,
+            "y": 217
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 630,
+            "w": 312,
+            "h": 315,
+            "row": 2,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 120,
+            "y": 74,
+            "w": 142,
+            "h": 279
+          },
+          "annotationDistancePx": 0
+        },
+        "southwest": {
+          "file": "assets/frames/female_standing_southwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 102,
+            "y": 235
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 630,
+            "w": 312,
+            "h": 315,
+            "row": 2,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 100,
+            "y": 74,
+            "w": 168,
+            "h": 279
+          },
+          "annotationDistancePx": 4.2
+        },
+        "west": {
+          "file": "assets/frames/female_standing_west.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 81,
+            "y": 175
+          },
+          "sourceCell": {
+            "x": 0,
+            "y": 945,
+            "w": 311,
+            "h": 316,
+            "row": 3,
+            "col": 0
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 79,
+            "y": 69,
+            "w": 186,
+            "h": 284
+          },
+          "annotationDistancePx": 0
+        },
+        "northwest": {
+          "file": "assets/frames/female_standing_northwest.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 89,
+            "y": 147
+          },
+          "sourceCell": {
+            "x": 311,
+            "y": 945,
+            "w": 312,
+            "h": 316,
+            "row": 3,
+            "col": 1
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 88,
+            "y": 68,
+            "w": 180,
+            "h": 285
+          },
+          "annotationDistancePx": 0
+        },
+        "north": {
+          "file": "assets/frames/female_standing_north.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 270,
+            "y": 147
+          },
+          "sourceCell": {
+            "x": 623,
+            "y": 945,
+            "w": 312,
+            "h": 316,
+            "row": 3,
+            "col": 2
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 121,
+            "y": 69,
+            "w": 157,
+            "h": 284
+          },
+          "annotationDistancePx": 0
+        },
+        "northeast": {
+          "file": "assets/frames/female_standing_northeast.png",
+          "width": 384,
+          "height": 384,
+          "anchor": {
+            "x": 192,
+            "y": 352
+          },
+          "fingertip": {
+            "x": 290,
+            "y": 149
+          },
+          "sourceCell": {
+            "x": 935,
+            "y": 945,
+            "w": 312,
+            "h": 316,
+            "row": 3,
+            "col": 3
+          },
+          "sourceAtlas": "assets/atlases/female_point_atlas.png",
+          "opaqueBounds": {
+            "x": 115,
+            "y": 69,
+            "w": 178,
+            "h": 284
+          },
+          "annotationDistancePx": 0
+        }
+      }
+    }
+  },
+  "visibility": {
+    "selection": "local_only",
+    "publicVote": "aggregate_counts_only",
+    "socialPoint": "separate_authorized_emote"
+  },
+  "effects": {
+    "line": "optional_local_dashed_gold",
+    "ring": "local_soft_pulse",
+    "sound": "assets/sfx/target_select.wav",
+    "transitionMs": 130,
+    "reduceMotion": "static_ring_no_pulse"
+  }
+}

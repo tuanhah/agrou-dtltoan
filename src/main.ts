@@ -1,0 +1,236 @@
+import { dtlAudio } from '@/audio/DtlAudioEngine';
+import { exposeForDev } from '@/dev/devMode';
+import Phaser from 'phaser';
+import type { DtlRoomSummary, DtlUserProfile } from './auth/dtlAuthClient';
+import { CharacterPlayground } from './scenes/CharacterPlayground';
+import { PreloadScene } from './scenes/PreloadScene';
+import { mountDtlTitleScreen } from './ui/DtlTitleScreen';
+import { buildGameShell } from './ui/GameShell';
+import { PlaygroundUIController, mountPlaygroundUI } from './ui/PlaygroundUI';
+import { setRoomConfig } from './werewolf/RoomConfig';
+
+const appEl = document.getElementById('app')!;
+const canvasHost = document.getElementById('game-container')!;
+const gameShell = buildGameShell(appEl, canvasHost);
+const rotateOverlayEl = document.getElementById('dtl-rotate-overlay');
+const rotateLockBtn = document.getElementById('dtl-rotate-lock-btn') as HTMLButtonElement | null;
+const rotateHintEl = document.getElementById('dtl-rotate-hint');
+
+let phaserGame: Phaser.Game | null = null;
+let activeScene: CharacterPlayground | null = null;
+let playgroundUI: PlaygroundUIController | null = null;
+let uiMounted = false;
+let pendingUser: DtlUserProfile | null = null;
+let pendingRoom: DtlRoomSummary | null = null;
+let inActiveGame = false;
+let isMobilePortraitBlocked = false;
+let wantsBots = false;
+let currentSettings = { sound: !dtlAudio.isMuted(), reducedMotion: false };
+
+dtlAudio.init();
+exposeForDev('__DTL_AUDIO__', dtlAudio);
+
+const portraitMediaQuery =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(
+        '(orientation: portrait) and (max-width: 767px), (orientation: portrait) and (max-width: 900px) and (pointer: coarse)'
+      )
+    : null;
+
+function syncMobilePortraitLock(): void {
+  const blocked = Boolean(portraitMediaQuery?.matches);
+  isMobilePortraitBlocked = blocked;
+  document.documentElement.classList.toggle('dtl-portrait-blocked', blocked);
+  if (rotateOverlayEl) {
+    rotateOverlayEl.setAttribute('aria-hidden', blocked ? 'false' : 'true');
+  }
+  if (activeScene?.input?.keyboard) {
+    const dialogOpen = Boolean(document.querySelector('dialog[open]'));
+    activeScene.input.keyboard.enabled = inActiveGame && !blocked && !dialogOpen;
+  }
+  if (!blocked && rotateHintEl) {
+    rotateHintEl.textContent = '';
+  }
+}
+
+if (portraitMediaQuery) {
+  syncMobilePortraitLock();
+  if (typeof portraitMediaQuery.addEventListener === 'function') {
+    portraitMediaQuery.addEventListener('change', syncMobilePortraitLock);
+  } else {
+    portraitMediaQuery.addListener(syncMobilePortraitLock);
+  }
+  window.addEventListener('resize', syncMobilePortraitLock);
+  window.addEventListener('orientationchange', syncMobilePortraitLock);
+}
+
+rotateLockBtn?.addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    // Fullscreen optional on iOS Safari
+  }
+  try {
+    const orientationApi = screen.orientation as ScreenOrientation & {
+      lock?: (orientation: 'landscape') => Promise<void>;
+    };
+    if (orientationApi && typeof orientationApi.lock === 'function') {
+      await orientationApi.lock('landscape');
+      syncMobilePortraitLock();
+      return;
+    }
+  } catch {
+    // Browser requires manual device rotation (e.g. iOS Safari or locked auto-rotate)
+  }
+  if (rotateHintEl) {
+    rotateHintEl.textContent =
+      'Trình duyệt yêu cầu xoay thiết bị thủ công. Hãy tắt khóa xoay dọc và xoay ngang điện thoại.';
+  }
+});
+
+function applySettingsToScene(scene: CharacterPlayground): void {
+  dtlAudio.setMuted(!currentSettings.sound);
+  scene.vfx.sfx.setMuted(!currentSettings.sound);
+  scene.worldEnv.ambientAudio.setMuted(!currentSettings.sound);
+  scene.setReducedMotion(currentSettings.reducedMotion);
+  document.documentElement.classList.toggle('dtl-reduced-motion', currentSettings.reducedMotion);
+}
+
+function applyUserToScene(scene: CharacterPlayground, user: DtlUserProfile): void {
+  scene.player.setDisplayName(user.displayName);
+  scene.player.setBadge(user.equip?.badge ?? null);
+  const desiredChar = user.character ?? user.avatar;
+  if (scene.player.characterId !== desiredChar) {
+    scene.selectCharacter(desiredChar);
+  }
+  applySettingsToScene(scene);
+  if (scene.input.keyboard) {
+    scene.input.keyboard.enabled = inActiveGame && !isMobilePortraitBlocked;
+  }
+}
+
+function bootGameIfNeeded(): void {
+  if (phaserGame) return;
+
+  const config: Phaser.Types.Core.GameConfig = {
+    type: Phaser.WEBGL,
+    parent: 'game-container',
+    backgroundColor: '#1a1410',
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+      width: canvasHost.clientWidth,
+      height: canvasHost.clientHeight,
+    },
+    render: {
+      antialias: true,
+      pixelArt: false,
+      roundPixels: false,
+    },
+    scene: [PreloadScene, CharacterPlayground],
+  };
+
+  phaserGame = new Phaser.Game(config);
+  exposeForDev('__CHARACTER_GAME__', phaserGame);
+  // The map slot changes with the window and with the HUD around it
+  new ResizeObserver(() => {
+    if (canvasHost.clientWidth && phaserGame?.scale.getParentBounds()) phaserGame.scale.refresh();
+  }).observe(canvasHost);
+}
+
+/** The handbook's last page: the practice setup, once the game stands. */
+function openWantedBots(): void {
+  if (!wantsBots || !playgroundUI) return;
+  wantsBots = false;
+  playgroundUI.openBotSetup();
+}
+
+const titleController = mountDtlTitleScreen({
+  onEnterGame: (user, room) => {
+    setRoomConfig(room);
+    pendingUser = user;
+    pendingRoom = room ?? null;
+    inActiveGame = true;
+    appEl.classList.remove('hidden');
+    bootGameIfNeeded();
+    phaserGame?.loop.wake();
+    if (activeScene) {
+      applyUserToScene(activeScene, user);
+      playgroundUI?.enterRoom(pendingRoom);
+      openWantedBots();
+    }
+  },
+  onPlayWithBots: () => {
+    wantsBots = true;
+    titleController.enterGame();
+  },
+  onReturnToLobby: (user) => {
+    pendingUser = user;
+    inActiveGame = false;
+    playgroundUI?.onLeaveMatch();
+    if (activeScene?.input.keyboard) {
+      activeScene.input.keyboard.enabled = false;
+    }
+    phaserGame?.loop.sleep();
+    appEl.classList.add('hidden');
+  },
+  onUserUpdated: (user) => {
+    pendingUser = user;
+    if (activeScene) {
+      applyUserToScene(activeScene, user);
+    }
+  },
+  onLoggedOut: () => {
+    pendingUser = null;
+    inActiveGame = false;
+    playgroundUI?.onLeaveMatch();
+    if (activeScene?.input.keyboard) {
+      activeScene.input.keyboard.enabled = false;
+    }
+    phaserGame?.loop.sleep();
+    appEl.classList.add('hidden');
+  },
+  onSettingsChanged: (settings) => {
+    currentSettings = { ...settings };
+    dtlAudio.setMuted(!currentSettings.sound);
+    document.documentElement.classList.toggle('dtl-reduced-motion', currentSettings.reducedMotion);
+    if (activeScene) {
+      applySettingsToScene(activeScene);
+    }
+  },
+});
+
+window.addEventListener('playground-ready', (ev) => {
+  const detail = (ev as CustomEvent<{ scene: CharacterPlayground }>).detail;
+  const uiRoot = document.getElementById('ui-overlay');
+  if (!uiRoot || !detail?.scene) return;
+
+  activeScene = detail.scene;
+  if (!uiMounted) {
+    uiMounted = true;
+    playgroundUI = mountPlaygroundUI(uiRoot, gameShell, activeScene, {
+      getUser: () => titleController.getUser() ?? pendingUser,
+      onUserUpdated: (user) => {
+        pendingUser = user;
+        titleController.syncExternalUserUpdate(user);
+      },
+      onOpenSettings: () => titleController.openSettings(),
+      onLeave: () => titleController.requestReturnToLobby(),
+      onOpenProfile: () => titleController.openProfile(),
+      notify: (text) => titleController.toast(text),
+      onRoomChanged: (room) => titleController.syncRoom(room),
+      onRoomClosed: (reason) => titleController.closeRoom(reason),
+      social: titleController.social,
+    });
+  }
+
+  if (pendingUser) {
+    applyUserToScene(activeScene, pendingUser);
+    playgroundUI?.enterRoom(pendingRoom);
+    openWantedBots();
+  } else if (activeScene.input.keyboard) {
+    activeScene.input.keyboard.enabled = false;
+  }
+});

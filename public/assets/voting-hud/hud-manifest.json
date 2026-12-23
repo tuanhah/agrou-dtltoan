@@ -1,0 +1,101 @@
+{
+  "version": "2.0.0",
+  "game": "AGROU",
+  "assets": {
+    "timer": {
+      "file": "assets/hud/timer_wood.png",
+      "width": 1254,
+      "height": 335,
+      "textArea": [
+        0.18,
+        0.24,
+        0.64,
+        0.52
+      ]
+    },
+    "voteBoard": {
+      "file": "assets/hud/vote_board_wood.png",
+      "width": 780,
+      "height": 919,
+      "contentArea": [
+        0.13,
+        0.13,
+        0.74,
+        0.74
+      ]
+    },
+    "voteBadge": {
+      "file": "assets/hud/vote_badge_wood.png",
+      "width": 440,
+      "height": 410,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "spotlight": {
+      "file": "assets/vfx/vote_spotlight.png",
+      "width": 384,
+      "height": 512,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "blendModeHint": "screen"
+    },
+    "groundHalo": {
+      "file": "assets/vfx/vote_ground_halo.png",
+      "width": 384,
+      "height": 128,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "blendModeHint": "screen"
+    },
+    "voteCommit": "assets/sfx/vote_commit.wav",
+    "targetSelect": "assets/sfx/target_select.wav"
+  },
+  "hud": {
+    "timerPosition": "top_center",
+    "boardPosition": "right_desktop_below_or_drawer_mobile",
+    "timerWarningSeconds": 10,
+    "demoDurationSeconds": 60,
+    "timerSource": "server_authoritative_deadline",
+    "localWarning": {
+      "source": "authorized_count_for_authenticated_local_player_id",
+      "amberMinVotes": 2,
+      "redMinVotes": 3,
+      "periodMs": 1800,
+      "style": "soft_screen_edge_pulse_and_numeric_notice",
+      "stop": "zero_or_below_threshold_or_phase_end",
+      "reducedMotion": "static_edge_and_notice",
+      "interactive": false
+    }
+  },
+  "voteDisplay": {
+    "groupBy": "targetId",
+    "sort": "count_desc_name",
+    "voteCounts": "authorized_aggregates",
+    "voterNames": "never_exposed",
+    "zeroVotes": "no_light_no_badge",
+    "leader": "all_equal_highest_positive_counts",
+    "ties": "no_elimination_in_renderer",
+    "privateBallots": "server_only"
+  },
+  "effects": {
+    "spotlightOpacityBase": 0.48,
+    "spotlightOpacityPerVote": 0.13,
+    "spotlightOpacityCap": 1,
+    "fadeMs": 280,
+    "leaderBrightness": 1.24,
+    "pulsePeriodMs": 2700,
+    "reducedMotion": "static_glow"
+  },
+  "demo": {
+    "localOnly": true,
+    "map": "assets/demo/village_day.png",
+    "avatarEast": "assets/demo/player_east.png",
+    "avatarWest": "assets/demo/player_west.png"
+  }
+}

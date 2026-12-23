@@ -1,0 +1,636 @@
+{
+  "generatedAt": "2026-12-20T15:00:46.639Z",
+  "totalAssets": 70,
+  "assets": [
+    {
+      "category": "nature",
+      "id": "pine_tree_tall",
+      "path": "/assets/environment/nature/pine_tree_tall.png",
+      "width": 180,
+      "height": 230,
+      "sizeKB": 17,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "pine_tree_wide",
+      "path": "/assets/environment/nature/pine_tree_wide.png",
+      "width": 176,
+      "height": 210,
+      "sizeKB": 15,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "nature",
+      "id": "pine_tree_sapling",
+      "path": "/assets/environment/nature/pine_tree_sapling.png",
+      "width": 110,
+      "height": 148,
+      "sizeKB": 8,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "nature",
+      "id": "pine_tree_snow_tip",
+      "path": "/assets/environment/nature/pine_tree_snow_tip.png",
+      "width": 176,
+      "height": 224,
+      "sizeKB": 17,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "nature",
+      "id": "broadleaf_oak",
+      "path": "/assets/environment/nature/broadleaf_oak.png",
+      "width": 196,
+      "height": 226,
+      "sizeKB": 21,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "broadleaf_autumn",
+      "path": "/assets/environment/nature/broadleaf_autumn.png",
+      "width": 182,
+      "height": 218,
+      "sizeKB": 19,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "nature",
+      "id": "bush_berries",
+      "path": "/assets/environment/nature/bush_berries.png",
+      "width": 112,
+      "height": 86,
+      "sizeKB": 8,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "bush_lush",
+      "path": "/assets/environment/nature/bush_lush.png",
+      "width": 112,
+      "height": 86,
+      "sizeKB": 8,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "nature",
+      "id": "bush_flowering",
+      "path": "/assets/environment/nature/bush_flowering.png",
+      "width": 110,
+      "height": 84,
+      "sizeKB": 7,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "nature",
+      "id": "rock_boulder",
+      "path": "/assets/environment/nature/rock_boulder.png",
+      "width": 120,
+      "height": 86,
+      "sizeKB": 7,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "rock_cluster",
+      "path": "/assets/environment/nature/rock_cluster.png",
+      "width": 106,
+      "height": 74,
+      "sizeKB": 6,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "buildings",
+      "id": "cottage_timber_a",
+      "path": "/assets/environment/buildings/cottage_timber_a.png",
+      "width": 256,
+      "height": 240,
+      "sizeKB": 36,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "village_well",
+      "path": "/assets/environment/buildings/village_well.png",
+      "width": 148,
+      "height": 174,
+      "sizeKB": 15,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "wooden_bridge",
+      "path": "/assets/environment/buildings/wooden_bridge.png",
+      "width": 220,
+      "height": 146,
+      "sizeKB": 16,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "campfire_base",
+      "path": "/assets/environment/campfire/campfire_base.png",
+      "width": 164,
+      "height": 108,
+      "sizeKB": 10,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "campfire_flames",
+      "path": "/assets/environment/campfire/campfire_flames.png",
+      "width": 112,
+      "height": 128,
+      "sizeKB": 5,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "cottage_timber_b",
+      "path": "/assets/environment/buildings/cottage_timber_b.png",
+      "width": 256,
+      "height": 244,
+      "sizeKB": 31,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "cottage_chimney",
+      "path": "/assets/environment/buildings/cottage_chimney.png",
+      "width": 260,
+      "height": 248,
+      "sizeKB": 32,
+      "artSource": "ai_variant"
+    },
+    {
+      "category": "buildings",
+      "id": "tavern_exterior",
+      "path": "/assets/environment/buildings/tavern_exterior.png",
+      "width": 310,
+      "height": 270,
+      "sizeKB": 43,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "storage_shed",
+      "path": "/assets/environment/buildings/storage_shed.png",
+      "width": 208,
+      "height": 196,
+      "sizeKB": 27,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "tavern_bookshelf",
+      "path": "/assets/environment/buildings/tavern_bookshelf.png",
+      "width": 132,
+      "height": 168,
+      "sizeKB": 14,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "fence_horizontal",
+      "path": "/assets/environment/buildings/fence_horizontal.png",
+      "width": 148,
+      "height": 72,
+      "sizeKB": 4,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "signpost",
+      "path": "/assets/environment/buildings/signpost.png",
+      "width": 94,
+      "height": 134,
+      "sizeKB": 6,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "cooking_cauldron",
+      "path": "/assets/environment/campfire/cooking_cauldron.png",
+      "width": 118,
+      "height": 118,
+      "sizeKB": 6,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "firewood_stack",
+      "path": "/assets/environment/campfire/firewood_stack.png",
+      "width": 102,
+      "height": 74,
+      "sizeKB": 5,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "woven_blanket",
+      "path": "/assets/environment/campfire/woven_blanket.png",
+      "width": 108,
+      "height": 66,
+      "sizeKB": 5,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "tavern_counter",
+      "path": "/assets/environment/buildings/tavern_counter.png",
+      "width": 240,
+      "height": 128,
+      "sizeKB": 10,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "tavern_fireplace",
+      "path": "/assets/environment/buildings/tavern_fireplace.png",
+      "width": 176,
+      "height": 192,
+      "sizeKB": 18,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "oak_barrel",
+      "path": "/assets/environment/campfire/oak_barrel.png",
+      "width": 74,
+      "height": 90,
+      "sizeKB": 5,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "supply_crate",
+      "path": "/assets/environment/campfire/supply_crate.png",
+      "width": 78,
+      "height": 78,
+      "sizeKB": 4,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "wooden_bench",
+      "path": "/assets/environment/campfire/wooden_bench.png",
+      "width": 116,
+      "height": 68,
+      "sizeKB": 4,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "stump_seat",
+      "path": "/assets/environment/campfire/stump_seat.png",
+      "width": 76,
+      "height": 64,
+      "sizeKB": 3,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "tree_stump",
+      "path": "/assets/environment/nature/tree_stump.png",
+      "width": 84,
+      "height": 72,
+      "sizeKB": 3,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "spirit_tree_glow",
+      "path": "/assets/environment/nature/spirit_tree_glow.png",
+      "width": 192,
+      "height": 232,
+      "sizeKB": 19,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "mushrooms_glowing",
+      "path": "/assets/environment/nature/mushrooms_glowing.png",
+      "width": 84,
+      "height": 74,
+      "sizeKB": 5,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "fence_post",
+      "path": "/assets/environment/buildings/fence_post.png",
+      "width": 72,
+      "height": 118,
+      "sizeKB": 6,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "judgment_platform",
+      "path": "/assets/environment/buildings/judgment_platform.png",
+      "width": 310,
+      "height": 186,
+      "sizeKB": 17,
+      "artSource": "ai_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "grass_tuft_a",
+      "path": "/assets/environment/nature/grass_tuft_a.png",
+      "width": 80,
+      "height": 52,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "grass_tuft_b",
+      "path": "/assets/environment/nature/grass_tuft_b.png",
+      "width": 84,
+      "height": 58,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "flowers_wild",
+      "path": "/assets/environment/nature/flowers_wild.png",
+      "width": 78,
+      "height": 56,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "flowers_moonlit",
+      "path": "/assets/environment/nature/flowers_moonlit.png",
+      "width": 78,
+      "height": 56,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "mushrooms_red",
+      "path": "/assets/environment/nature/mushrooms_red.png",
+      "width": 72,
+      "height": 62,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "nature",
+      "id": "fallen_branch",
+      "path": "/assets/environment/nature/fallen_branch.png",
+      "width": 124,
+      "height": 56,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "buildings",
+      "id": "stone_path_tile",
+      "path": "/assets/environment/buildings/stone_path_tile.png",
+      "width": 132,
+      "height": 74,
+      "sizeKB": 3,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "campfire",
+      "id": "campfire_embers",
+      "path": "/assets/environment/campfire/campfire_embers.png",
+      "width": 132,
+      "height": 82,
+      "sizeKB": 5,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "potion_heal",
+      "path": "/assets/environment/role_equipment/potion_heal.png",
+      "width": 72,
+      "height": 86,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "potion_poison",
+      "path": "/assets/environment/role_equipment/potion_poison.png",
+      "width": 72,
+      "height": 86,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "guard_shield",
+      "path": "/assets/environment/role_equipment/guard_shield.png",
+      "width": 96,
+      "height": 112,
+      "sizeKB": 4,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "crystal_ball",
+      "path": "/assets/environment/role_equipment/crystal_ball.png",
+      "width": 88,
+      "height": 88,
+      "sizeKB": 6,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "hunter_bow",
+      "path": "/assets/environment/role_equipment/hunter_bow.png",
+      "width": 72,
+      "height": 136,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "hunter_arrow",
+      "path": "/assets/environment/role_equipment/hunter_arrow.png",
+      "width": 96,
+      "height": 32,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "cupid_bow",
+      "path": "/assets/environment/role_equipment/cupid_bow.png",
+      "width": 76,
+      "height": 136,
+      "sizeKB": 3,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "heart_projectile",
+      "path": "/assets/environment/role_equipment/heart_projectile.png",
+      "width": 100,
+      "height": 44,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "elder_staff",
+      "path": "/assets/environment/role_equipment/elder_staff.png",
+      "width": 56,
+      "height": 172,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "chief_staff",
+      "path": "/assets/environment/role_equipment/chief_staff.png",
+      "width": 68,
+      "height": 176,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "chief_crown",
+      "path": "/assets/environment/role_equipment/chief_crown.png",
+      "width": 68,
+      "height": 44,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "pied_piper_flute",
+      "path": "/assets/environment/role_equipment/pied_piper_flute.png",
+      "width": 112,
+      "height": 28,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "wolf_claw",
+      "path": "/assets/environment/role_equipment/wolf_claw.png",
+      "width": 128,
+      "height": 128,
+      "sizeKB": 4,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "silver_moon_magic",
+      "path": "/assets/environment/role_equipment/silver_moon_magic.png",
+      "width": 128,
+      "height": 128,
+      "sizeKB": 3,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "role_equipment",
+      "id": "linked_hearts",
+      "path": "/assets/environment/role_equipment/linked_hearts.png",
+      "width": 116,
+      "height": 80,
+      "sizeKB": 2,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "fog_bank",
+      "path": "/assets/environment/effects/fog_bank.png",
+      "width": 256,
+      "height": 128,
+      "sizeKB": 23,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "cloud_puff",
+      "path": "/assets/environment/effects/cloud_puff.png",
+      "width": 220,
+      "height": 100,
+      "sizeKB": 3,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "rain_streak",
+      "path": "/assets/environment/effects/rain_streak.png",
+      "width": 24,
+      "height": 64,
+      "sizeKB": 0,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "wind_gust",
+      "path": "/assets/environment/effects/wind_gust.png",
+      "width": 160,
+      "height": 56,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "falling_leaf",
+      "path": "/assets/environment/effects/falling_leaf.png",
+      "width": 36,
+      "height": 36,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "firefly_orb",
+      "path": "/assets/environment/effects/firefly_orb.png",
+      "width": 32,
+      "height": 32,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "fire_spark",
+      "path": "/assets/environment/effects/fire_spark.png",
+      "width": 28,
+      "height": 28,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "smoke_wisp",
+      "path": "/assets/environment/effects/smoke_wisp.png",
+      "width": 96,
+      "height": 96,
+      "sizeKB": 4,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "water_ripple",
+      "path": "/assets/environment/effects/water_ripple.png",
+      "width": 112,
+      "height": 42,
+      "sizeKB": 1,
+      "artSource": "vector_illustrated"
+    },
+    {
+      "category": "effects",
+      "id": "sunlight_ray",
+      "path": "/assets/environment/effects/sunlight_ray.png",
+      "width": 180,
+      "height": 260,
+      "sizeKB": 5,
+      "artSource": "vector_illustrated"
+    }
+  ]
+}

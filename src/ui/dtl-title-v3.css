@@ -1,0 +1,808 @@
+@font-face {
+  font-family: 'DTL Title';
+  src: url('/assets/dtl-title-v3/title-font.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+#dtl-title-root {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  color: #f4e4c6;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #0c1b1c;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#app.hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#dtl-title-root.hidden {
+  display: none !important;
+}
+
+#dtl-title-root *,
+#dtl-title-root *::before,
+#dtl-title-root *::after {
+  box-sizing: border-box;
+}
+
+:where(#dtl-title-root) button,
+:where(#dtl-title-root) input {
+  font: inherit;
+}
+
+:where(#dtl-title-root) button {
+  cursor: pointer;
+}
+
+:where(#dtl-title-root) button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:where(#dtl-title-root) button:focus-visible,
+:where(#dtl-title-root) input:focus-visible {
+  outline: 3px solid #ffedb6;
+  outline-offset: 3px;
+}
+
+/* ============================================================================
+   TITLE SCREEN V3 — Matches DTL_Title_Preview.png
+   ============================================================================ */
+.dtl-welcome {
+  --dtl-u: min(1vw, 1.7778dvh);
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(12px, calc(2.2 * var(--dtl-u)), 52px) clamp(20px, calc(4.8 * var(--dtl-u)), 120px);
+  background-image:
+    linear-gradient(90deg, rgba(6, 21, 24, 0.56) 0%, rgba(7, 25, 25, 0.24) 38%, transparent 64%),
+    url('/assets/dtl-title-v3/splash.webp');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.dtl-welcome-head {
+  position: absolute;
+  top: clamp(16px, 2.7vw, 34px);
+  right: clamp(16px, 3vw, 44px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dtl-settings-btn {
+  width: clamp(46px, 4vw, 62px);
+  height: clamp(46px, 4vw, 62px);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(155deg, #85522d, #42291d);
+  border: 3px solid #bd9052;
+  border-radius: 15px;
+  color: #ffdf9d;
+  font-size: clamp(22px, 2vw, 31px);
+  box-shadow:
+    0 4px 0 #261a15,
+    0 7px 15px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 2px #674629;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.dtl-settings-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+.dtl-settings-btn:active {
+  transform: translateY(2px);
+  filter: brightness(0.92);
+}
+
+.dtl-welcome-content {
+  width: clamp(290px, calc(43 * var(--dtl-u)), 1080px);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, calc(1.5 * var(--dtl-u)), 36px);
+  padding: 6px 0 10px;
+  z-index: 2;
+}
+
+/* Logo: moon-crest + wooden plaque + live serif DTL text + subtitle (optically centered inside plank) */
+.dtl-brand {
+  width: 100%;
+  text-align: center;
+  position: relative;
+  filter: drop-shadow(0 9px 10px rgba(3, 19, 22, 0.6));
+}
+
+.dtl-brand-moon {
+  width: 68%;
+  height: auto;
+  display: block;
+  margin: 0 auto -3.2%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 #2b1d13);
+  pointer-events: none;
+}
+
+.dtl-logo-plate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.34;
+  background: url('/assets/dtl-title-v3/button-wood.png') center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.9vh, 11px);
+  padding: clamp(20px, 2.8vh, 34px) 10% clamp(34px, 4.4vh, 52px);
+}
+
+.dtl-brand h1 {
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  font-size: clamp(46px, calc(7.6 * var(--dtl-u)), 186px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.06em;
+  margin: 0;
+  padding-left: 0.06em;
+  color: #ffd670;
+  -webkit-text-stroke: 2px #9e5420;
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 #b67427,
+    0 7px 0 #5f321a,
+    0 9px 0 #28180f,
+    0 13px 16px #20120c;
+  white-space: nowrap;
+}
+
+.dtl-brand-subtitle {
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  font-size: clamp(11px, calc(1.48 * var(--dtl-u)), 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  white-space: nowrap;
+  color: #fff2cc;
+  text-shadow: 0 2px 3px #28150c;
+}
+
+/* Primary 2-button stack ONLY (Login + Register) */
+.dtl-title-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(94%, calc(40 * var(--dtl-u)));
+  min-width: min(260px, 100%);
+  gap: clamp(7px, calc(1.15 * var(--dtl-u)), 26px);
+}
+
+.dtl-game-btn {
+  width: 100%;
+  aspect-ratio: 837 / 175;
+  min-height: clamp(48px, calc(6.8 * var(--dtl-u)), 175px);
+  max-height: none;
+  border: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 2px 13% 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  font-size: clamp(18px, calc(2.75 * var(--dtl-u)), 68px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: #ffe8ad;
+  -webkit-text-stroke: 1.5px #432613;
+  paint-order: stroke fill;
+  text-shadow:
+    0 3px #3d291c,
+    0 4px 4px rgba(26, 19, 14, 0.68);
+  filter: drop-shadow(0 5px 5px rgba(3, 19, 22, 0.58));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.dtl-game-btn span {
+  display: block;
+  transform: translateY(-1px);
+}
+
+.dtl-game-btn-gold {
+  background-image: url('/assets/dtl-title-v3/button-gold.png');
+}
+
+.dtl-game-btn-green {
+  background-image: url('/assets/dtl-title-v3/button-green.png');
+}
+
+.dtl-game-btn:not(:disabled):hover {
+  transform: translateY(-3px);
+  filter: brightness(1.12) drop-shadow(0 8px 6px rgba(3, 19, 22, 0.6));
+}
+
+.dtl-game-btn:not(:disabled):active {
+  transform: translateY(3px);
+  filter: brightness(0.92) drop-shadow(0 2px 3px rgba(3, 19, 22, 0.6));
+}
+
+/* Bottom-right Donation QR Frame — larger, crisp square QR with white quiet zone (never overlaps chibis) */
+.dtl-donate-panel {
+  position: absolute;
+  right: clamp(10px, calc(1.3 * var(--dtl-u)), 34px);
+  bottom: clamp(10px, calc(1.3 * var(--dtl-u)), 34px);
+  width: clamp(128px, calc(14.8 * var(--dtl-u)), 360px);
+  aspect-ratio: 780 / 919;
+  padding: clamp(11px, calc(1.35 * var(--dtl-u)), 34px) clamp(10px, calc(1.3 * var(--dtl-u)), 32px) clamp(9px, calc(1.15 * var(--dtl-u)), 28px);
+  background: url('/assets/dtl-title-v3/donate-frame.png') center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(3px, calc(0.35 * var(--dtl-u)), 9px);
+  text-align: center;
+  filter: drop-shadow(0 6px 9px rgba(2, 12, 17, 0.66));
+  z-index: 3;
+}
+
+.dtl-donate-panel[hidden] {
+  display: none !important;
+}
+
+.dtl-donate-panel h2 {
+  margin: 0;
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  color: #ffe299;
+  font-size: clamp(10.5px, calc(1.12 * var(--dtl-u)), 28px);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow: 0 2px 2px #321a0e;
+}
+
+.dtl-donate-square {
+  width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #fffdf6;
+  padding: 8px;
+  border: 2px solid #e9cb8b;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.dtl-qr-placeholder {
+  font-size: clamp(12px, 1vw, 15.5px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: #806543;
+  text-align: center;
+}
+
+.dtl-qr-placeholder small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 6px;
+  color: #847970;
+}
+
+/* Strictly NO crop, NO stretch, NO shader, NO filter, NO animation on QR image */
+.dtl-donate-qr {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border: 0;
+  filter: none !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+  image-rendering: auto;
+}
+
+.dtl-donate-panel p {
+  margin: 0;
+  font-size: clamp(12px, 1vw, 15px);
+  line-height: 1.15;
+  color: #f6d69e;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #26140a;
+}
+
+.dtl-donate-panel [hidden] {
+  display: none !important;
+}
+
+/* ============================================================================
+   LOGIN / REGISTER SCREENS (Real Backend Auth, Zero Guest)
+   ============================================================================ */
+.dtl-auth-layout {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(300px, 460px) 1fr;
+  padding: 32px 5vw;
+  gap: 24px;
+  align-items: center;
+  background:
+    linear-gradient(90deg, rgba(11, 27, 24, 0.92), rgba(18, 43, 33, 0.65) 50%, rgba(11, 28, 24, 0.25)),
+    url('/assets/dtl-title-v3/splash.webp') center / cover no-repeat;
+}
+
+.dtl-auth-card {
+  padding: 30px;
+  background: linear-gradient(155deg, rgba(38, 60, 50, 0.97), rgba(18, 36, 31, 0.98));
+  border: 1.5px solid rgba(184, 150, 91, 0.65);
+  border-radius: 16px;
+  box-shadow: 0 22px 68px rgba(0, 0, 0, 0.6);
+}
+
+.dtl-auth-back {
+  background: none;
+  border: 0;
+  color: #f5d69a;
+  padding: 4px 0;
+  min-height: 36px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.dtl-auth-back:hover {
+  text-decoration: underline;
+}
+
+.dtl-brand-inline {
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: #f7dca2;
+  text-shadow: 0 3px 2px #17160e;
+  margin: 10px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dtl-brand-inline .mark {
+  font-family: system-ui, sans-serif;
+  font-size: 22px;
+  color: #d8b36e;
+}
+
+.dtl-auth-card h1 {
+  margin: 0;
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  font-size: 34px;
+  line-height: 1.1;
+  color: #f8e8c8;
+}
+
+.dtl-auth-sub {
+  margin: 8px 0 0;
+  color: #c2d0be;
+  font-size: 13.5px;
+}
+
+.dtl-auth-tabs {
+  display: flex;
+  border: 1px solid rgba(161, 131, 77, 0.45);
+  background: #11231e;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+  margin: 20px 0;
+}
+
+.dtl-auth-tabs button {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #b9c7b7;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dtl-auth-tabs button.active {
+  background: #3a5741;
+  color: #f7dda4;
+  box-shadow: inset 0 0 0 1px rgba(152, 132, 80, 0.6);
+}
+
+.dtl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.dtl-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e5d9be;
+}
+
+.dtl-field input {
+  background: #10221f;
+  border: 1px solid rgba(140, 136, 88, 0.48);
+  border-radius: 8px;
+  min-height: 44px;
+  color: #f9edda;
+  padding: 10px 13px;
+  width: 100%;
+}
+
+.dtl-field input:focus {
+  border-color: #d8b36e;
+}
+
+.dtl-pw-wrap {
+  display: flex;
+  gap: 6px;
+}
+
+.dtl-pw-wrap input {
+  min-width: 0;
+  flex: 1;
+}
+
+.dtl-btn-ghost {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(155, 133, 88, 0.48);
+  background: rgba(19, 38, 35, 0.85);
+  color: #f4e4c6;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dtl-btn-primary {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 18px;
+  border-radius: 9px;
+  border: 1px solid #e9c77c;
+  background: linear-gradient(#f0d18b, #c3974e);
+  color: #222018;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #7f5d30, 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.dtl-btn-primary:not(:disabled):hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.dtl-btn-primary:not(:disabled):active {
+  transform: translateY(2px);
+}
+
+.dtl-btn-danger {
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid #a96e61;
+  background: #4e2e2b;
+  color: #ffd0c8;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.dtl-form-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(153, 27, 27, 0.36);
+  border: 1px solid rgba(217, 129, 118, 0.72);
+  color: #ffd4ce;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dtl-form-error[hidden] {
+  display: none;
+}
+
+.dtl-auth-art {
+  align-self: end;
+  color: #f6e7c0;
+  padding: 0 0 42px 3vw;
+  max-width: 500px;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.9);
+}
+
+.dtl-auth-art h2 {
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  font-size: 36px;
+  margin: 0 0 10px;
+}
+
+.dtl-auth-art p {
+  margin: 0;
+  color: #d9e4d5;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ============================================================================
+   SETTINGS MODAL
+   ============================================================================ */
+.dtl-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(4, 14, 11, 0.8);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  backdrop-filter: blur(5px);
+}
+
+.dtl-modal-bg.hidden {
+  display: none !important;
+}
+
+.dtl-modal {
+  width: min(440px, 100%);
+  padding: 24px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #2c4134, #12261e);
+  border: 1.5px solid #c7a96e;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.65);
+  color: #f4e4c6;
+}
+
+.dtl-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.dtl-modal-head h2 {
+  margin: 0;
+  font-family: 'DTL Title', Georgia, 'Times New Roman', serif;
+  font-size: 24px;
+}
+
+.dtl-modal-x {
+  background: none;
+  border: 0;
+  color: #e2dfc9;
+  font-size: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.dtl-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid rgba(185, 164, 108, 0.22);
+  font-size: 14px;
+}
+
+.dtl-slider-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0 12px;
+  border-top: 1px solid rgba(185, 164, 108, 0.16);
+  font-size: 13.5px;
+}
+
+.dtl-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #e6d8b3;
+}
+
+.dtl-slider-head strong {
+  color: #f6d37f;
+  font-size: 12.5px;
+}
+
+.dtl-slider-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dtl-range {
+  flex: 1;
+  width: 100%;
+  accent-color: #e4b65c;
+  cursor: pointer;
+}
+
+.dtl-range:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dtl-test-audio-btn {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(232, 195, 118, 0.65);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #4b3922, #2b2114);
+  color: #fbe6b0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dtl-test-audio-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.dtl-test-audio-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dtl-switch {
+  appearance: none;
+  width: 44px;
+  height: 25px;
+  border-radius: 20px;
+  border: 1px solid rgba(163, 177, 156, 0.45);
+  background: #10221f;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dtl-switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #b9c6b7;
+  transition: transform 0.18s ease;
+}
+
+.dtl-switch:checked {
+  background: #427b55;
+}
+
+.dtl-switch:checked::before {
+  transform: translateX(19px);
+  background: #f9e4b0;
+}
+
+.dtl-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  #dtl-title-root *,
+  .dtl-game-btn,
+  .dtl-settings-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html.dtl-reduced-motion #dtl-title-root *,
+html.dtl-reduced-motion .dtl-game-btn,
+html.dtl-reduced-motion .dtl-settings-btn {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Compact landscape mobile Title screen (e.g. 844x390) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .dtl-welcome {
+    padding: 8px 20px;
+  }
+  .dtl-logo-plate {
+    padding: 12px 10% 18px;
+  }
+}
+
+/* Narrow portrait fallback (covered by landscape-only guard on phones; kept safe for narrow tall desktop windows) */
+@media (max-width: 850px) and (orientation: portrait) {
+  .dtl-welcome {
+    background-image:
+      linear-gradient(0deg, rgba(8, 26, 23, 0.82), rgba(17, 35, 27, 0.45) 85%),
+      url('/assets/dtl-title-v3/splash.webp');
+    background-position: 64% center;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 64px 16px 24px;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .dtl-welcome-content {
+    width: min(100%, 440px);
+    padding: 4px 0;
+    gap: 14px;
+  }
+  .dtl-logo-plate {
+    padding: 18px 9% 32px;
+  }
+  .dtl-brand h1 {
+    font-size: clamp(58px, 15.5vw, 108px);
+  }
+  .dtl-brand-subtitle {
+    font-size: clamp(12.5px, 3.4vw, 18px);
+  }
+  .dtl-title-actions {
+    width: 96%;
+    min-width: 0;
+    gap: 11px;
+  }
+  .dtl-game-btn {
+    min-height: 72px;
+    font-size: clamp(23px, 6.2vw, 33px);
+  }
+  .dtl-donate-panel {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 218px;
+    margin: 4px auto 0;
+    padding: 18px 21px 16px;
+  }
+  .dtl-donate-panel h2 {
+    font-size: 16px;
+  }
+  .dtl-donate-panel p {
+    font-size: 13px;
+  }
+  .dtl-auth-layout {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+    padding: 20px 16px;
+  }
+  .dtl-auth-art {
+    display: none;
+  }
+  .dtl-auth-card {
+    padding: 22px 18px;
+  }
+}

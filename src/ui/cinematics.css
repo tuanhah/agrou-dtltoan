@@ -1,0 +1,38 @@
+/* Light and titles over the map. Nothing here catches the mouse except the skip button. */
+.cine { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; color: #ffeccb; animation: cine-all var(--cine-ms) linear both; }
+.cine[hidden] { display: none; }
+@keyframes cine-all { 0% { opacity: 0; } 11%, 84% { opacity: 1; } 100% { opacity: 0; } }
+.cine-light { position: absolute; inset: 0; }
+.cine.start .cine-light { background: radial-gradient(circle at 50% 54%, #ffb84a59 0 9%, #ff8a2433 24%, #140b06c4 72%); animation: cine-fire 0.5s ease-in-out infinite alternate; }
+@keyframes cine-fire { to { opacity: 0.82; } }
+.cine.night .cine-light { background: linear-gradient(#060d2be0, #0c183bb0 45%, #05080fd9); animation: cine-dusk var(--cine-ms) ease-out both; }
+@keyframes cine-dusk { from { transform: translateY(-60%); } 40%, to { transform: none; } }
+.cine.wolves .cine-light { background: radial-gradient(circle at 78% 12%, #eef3ffb8 0 4.5%, #a9b9ee40 6% 15%, transparent 30%), linear-gradient(#0a1030c9, #3a0d1299); }
+.cine.dawn .cine-light { background: radial-gradient(ellipse at 50% 0, #ffd98499, #ff9d4a47 42%, transparent 74%); }
+.cine:is(.vote, .chief) .cine-light { background: radial-gradient(circle at 50% 54%, transparent 26%, #2a1206ad 86%); }
+.cine.end .cine-light { background: radial-gradient(circle at 50% 42%, #ffd98466, #2b1a0cd1 74%); }
+.cine.end:is(.werewolf, .white_wolf) .cine-light { background: radial-gradient(circle at 50% 42%, #b9363673, #140a14e0 74%); }
+.cine.end.lovers .cine-light { background: radial-gradient(circle at 50% 42%, #ec7c9e70, #2b1018d9 74%); }
+
+.cine-card {
+  position: absolute; left: 50%; top: 21%; display: flex; align-items: center; gap: clamp(9px, 1.4vw, 20px); width: max-content; max-width: 88%; padding: clamp(7px, 1vw, 14px) clamp(16px, 3vw, 44px) clamp(7px, 1vw, 14px) clamp(12px, 1.8vw, 26px); transform: translateX(-50%);
+  border-block: 2px solid #d5a95c; background: linear-gradient(90deg, transparent, #33211478 6%, #3b2717f0 18% 82%, #33211478 94%, transparent); animation: cine-card 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes cine-card { from { opacity: 0; transform: translateX(-50%) scaleX(0.55); } }
+.cine-card img, .cine-card .k-ico { width: clamp(38px, 5.4vw, 84px); height: clamp(38px, 5.4vw, 84px); object-fit: contain; filter: drop-shadow(0 3px 5px #000a); }
+.cine-card strong { display: block; font: 700 clamp(19px, 2.9vw, 42px)/1.12 var(--k-title); color: #ffdf9f; text-shadow: 0 2px 0 #4a2812, 0 3px 9px #000c; }
+.cine-card p { margin: 3px 0 0; font: 600 clamp(12px, 1.15vw, 17px)/1.35 system-ui, 'Segoe UI', sans-serif; text-shadow: 0 1px 3px #000; }
+.cine.end .cine-card { top: 32%; }
+.cine-sun { flex: none; width: clamp(38px, 5vw, 78px); height: clamp(38px, 5vw, 78px); border: 3px solid #7a4310; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff0a8, #f3a92f 72%); box-shadow: 0 0 34px 9px #ffcb5ea8; animation: cine-rise 1.3s ease-out both; }
+@keyframes cine-rise { from { transform: translateY(75%); opacity: 0; } }
+.cine-skip { position: absolute; right: 14px; bottom: 14px; pointer-events: auto; }
+.cine-petals i { position: absolute; top: -4%; width: 11px; height: 15px; border-radius: 80% 10% 70% 20%; background: #f3c14e; animation: cine-fall 3.4s linear infinite; }
+.cine-petals i:nth-child(3n) { background: #7fae58; animation-duration: 4.1s; }
+.cine-petals i:nth-child(3n + 1) { background: #d9743a; animation-duration: 2.9s; }
+.cine-petals i:nth-child(1) { left: 6%; } .cine-petals i:nth-child(2) { left: 13%; animation-delay: -1.2s; } .cine-petals i:nth-child(3) { left: 21%; animation-delay: -2.1s; }
+.cine-petals i:nth-child(4) { left: 28%; animation-delay: -0.6s; } .cine-petals i:nth-child(5) { left: 35%; animation-delay: -2.7s; } .cine-petals i:nth-child(6) { left: 42%; animation-delay: -1.6s; }
+.cine-petals i:nth-child(7) { left: 49%; } .cine-petals i:nth-child(8) { left: 56%; animation-delay: -2.4s; } .cine-petals i:nth-child(9) { left: 63%; animation-delay: -0.9s; }
+.cine-petals i:nth-child(10) { left: 70%; animation-delay: -1.8s; } .cine-petals i:nth-child(11) { left: 77%; animation-delay: -0.3s; } .cine-petals i:nth-child(12) { left: 84%; animation-delay: -2.9s; }
+.cine-petals i:nth-child(13) { left: 91%; animation-delay: -1.4s; } .cine-petals i:nth-child(14) { left: 96%; animation-delay: -2.2s; }
+@keyframes cine-fall { to { transform: translate(34px, 74vh) rotate(500deg); } }
+.cine.still, .cine.still * { animation: none !important; }

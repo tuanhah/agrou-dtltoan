@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <link rel="icon" type="image/png" href="/assets/dtl-title-v3/moon-crest.png" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DTL</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/src/ui/dtl-title-v3.css" />
+    <link rel="stylesheet" href="/src/ui/dtl-lobby-v1.css" />
+    <link rel="stylesheet" href="/src/ui/dtl-auth-v2.css" />
+    <link rel="stylesheet" href="/src/ui/dtl-role-intro-v1.css" />
+  </head>
+  <body>
+    <div id="app" class="hidden">
+      <div id="game-container"></div>
+      <div id="ui-overlay"></div>
+    </div>
+
+    <!-- Mobile Portrait Orientation Lock (Landscape-only enforcement) -->
+    <div
+      id="dtl-rotate-overlay"
+      class="dtl-rotate-overlay"
+      role="alertdialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="dtl-rotate-title"
+      aria-describedby="dtl-rotate-desc"
+    >
+      <div class="dtl-rotate-card">
+        <div class="dtl-rotate-brand">
+          <img src="/assets/dtl-title-v3/moon-crest.png" alt="" aria-hidden="true" />
+          <strong>DTL</strong>
+        </div>
+        <div class="dtl-rotate-anim" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="96" height="96" fill="none">
+            <g class="dtl-rotate-phone">
+              <rect x="34" y="16" width="52" height="88" rx="10" fill="#1b3127" stroke="#e8c783" stroke-width="4" />
+              <rect x="40" y="25" width="40" height="64" rx="4" fill="#2a473a" />
+              <circle cx="60" cy="96" r="3.2" fill="#e8c783" />
+              <line x1="53" y1="21" x2="67" y2="21" stroke="#b99252" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+            <path d="M97 34 A42 42 0 0 1 102 74" stroke="#ffd87d" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M94 67 L102 76 L109 67" stroke="#ffd87d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h2 id="dtl-rotate-title">Vui lòng xoay ngang điện thoại</h2>
+        <p id="dtl-rotate-desc">
+          DTL chỉ hỗ trợ chơi ở chế độ <strong>màn hình ngang</strong>. Chế độ màn hình dọc không được hỗ trợ — hãy xoay ngang thiết bị để tiếp tục.
+        </p>
+        <button type="button" id="dtl-rotate-lock-btn" class="dtl-wood-btn gold dtl-rotate-btn">
+          XOAY NGANG NGAY
+        </button>
+        <p id="dtl-rotate-hint" class="dtl-rotate-hint" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

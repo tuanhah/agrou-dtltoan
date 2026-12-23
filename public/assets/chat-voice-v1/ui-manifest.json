@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0-preview",
+  "designResolution": {"width":1600,"height":900},
+  "palette": {"wood":"#392113","gold":"#D9A353","cream":"#F6E5C5","speaking":"#A6F8B5","muted":"#C65442","nightLocked":"#7E899A"},
+  "assets": {
+    "chatFrame":{"file":"assets/ui/chat_panel.png","native":[720,1410],"usage":"chat sidebar; responsive resize"},
+    "voiceDock":{"file":"assets/ui/voice_dock.png","native":[2400,200],"usage":"bottom dock; stretch horizontally"},
+    "micOn":{"file":"assets/ui/mic_on.png","native":[256,256],"usage":"enabled microphone"},
+    "micOff":{"file":"assets/ui/mic_off.png","native":[256,256],"usage":"muted microphone"},
+    "hearOn":{"file":"assets/ui/hear_on.png","native":[256,256]},
+    "hearOff":{"file":"assets/ui/hear_off.png","native":[256,256]},
+    "chat":{"file":"assets/ui/chat.png","native":[256,256]},
+    "send":{"file":"assets/ui/send.png","native":[256,256]},
+    "timer":{"file":"assets/ui/timer_wood.png","usage":"reuse existing vote HUD"}
+  },
+  "layout":{"desktop":{"chatWidthPx":340,"chatMinWidthPx":290,"gapPx":15,"voiceDockHeightPx":104,"micVisualPx":56,"minimumTouchTargetPx":44,"mapAspectRatio":"1672:941"},"narrow":{"breakpointPx":830,"chat":"below map; collapsible","voice":"wrap controls"}},
+  "motion":{"speaking":{"attackMs":120,"releaseMs":280,"color":"#A6F8B5","effects":["name pill border","five short wave bars","low-intensity ground ring"],"reducedMotion":"static ring and bars"},"voiceMeter":{"bars":8,"range":[0,1]}},
+  "input":{"pushToTalk":"KeyV","send":"Enter","messageMaxCodePoints":240,"doNotCaptureWhileTyping":true},
+  "visibility":{"publicVillageChannel":"server-authorized daytime only (demo default)","localMicState":"local only","voiceSpeakerIndicator":"only viewers authorized for same channel","voteIdentity":"never exposed in chat, indicators, or public payloads"},
+  "demo":{"standalone":"preview/index.html","state":"runtime/communication.js","scene":"runtime/scene.js","isNetworked":false,"voiceMeter":"simulated"}
+}

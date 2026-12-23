@@ -1,0 +1,727 @@
+{
+  "version": "1.0-preview",
+  "game": "AGROU",
+  "art": {
+    "items": {
+      "heal_potion": {
+        "file": "assets/items/heal_potion.png",
+        "width": 356,
+        "height": 426,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 78,
+          "y": 0,
+          "width": 336,
+          "height": 406
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "poison_potion": {
+        "file": "assets/items/poison_potion.png",
+        "width": 406,
+        "height": 426,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 435,
+          "y": 0,
+          "width": 386,
+          "height": 406
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "guardian_shield": {
+        "file": "assets/items/guardian_shield.png",
+        "width": 460,
+        "height": 426,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 821,
+          "y": 0,
+          "width": 440,
+          "height": 406
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "wolf_token": {
+        "file": "assets/items/wolf_token.png",
+        "width": 440,
+        "height": 424,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 0,
+          "y": 406,
+          "width": 420,
+          "height": 404
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "seer_orb": {
+        "file": "assets/items/seer_orb.png",
+        "width": 412,
+        "height": 417,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 424,
+          "y": 410,
+          "width": 392,
+          "height": 397
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "cupid_charm": {
+        "file": "assets/items/cupid_charm.png",
+        "width": 461,
+        "height": 423,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 820,
+          "y": 407,
+          "width": 441,
+          "height": 403
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "hunter_bow": {
+        "file": "assets/items/hunter_bow.png",
+        "width": 440,
+        "height": 457,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 0,
+          "y": 810,
+          "width": 420,
+          "height": 437
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "vote_token": {
+        "file": "assets/items/vote_token.png",
+        "width": 418,
+        "height": 457,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 421,
+          "y": 810,
+          "width": 398,
+          "height": 437
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      },
+      "spirit_charm": {
+        "file": "assets/items/spirit_charm.png",
+        "width": 460,
+        "height": 457,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 821,
+          "y": 810,
+          "width": 440,
+          "height": 437
+        },
+        "transparent": true,
+        "edgeFeatherPx": 5
+      }
+    },
+    "vfx": {
+      "heal_aura": {
+        "file": "assets/vfx/heal_aura.png",
+        "width": 441,
+        "height": 434,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 0,
+          "y": 0,
+          "width": 421,
+          "height": 414
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "poison_splash": {
+        "file": "assets/vfx/poison_splash.png",
+        "width": 442,
+        "height": 434,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 421,
+          "y": 0,
+          "width": 422,
+          "height": 414
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "shield_dome": {
+        "file": "assets/vfx/shield_dome.png",
+        "width": 442,
+        "height": 434,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 843,
+          "y": 0,
+          "width": 422,
+          "height": 414
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "shield_block": {
+        "file": "assets/vfx/shield_block.png",
+        "width": 441,
+        "height": 435,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 0,
+          "y": 414,
+          "width": 421,
+          "height": 415
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "wolf_slash": {
+        "file": "assets/vfx/wolf_slash.png",
+        "width": 442,
+        "height": 435,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 421,
+          "y": 414,
+          "width": 422,
+          "height": 415
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "seer_insight": {
+        "file": "assets/vfx/seer_insight.png",
+        "width": 442,
+        "height": 435,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 843,
+          "y": 414,
+          "width": 422,
+          "height": 415
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "cupid_link": {
+        "file": "assets/vfx/cupid_link.png",
+        "width": 441,
+        "height": 435,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 0,
+          "y": 829,
+          "width": 421,
+          "height": 415
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "hunter_trail": {
+        "file": "assets/vfx/hunter_trail.png",
+        "width": 442,
+        "height": 435,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 421,
+          "y": 829,
+          "width": 422,
+          "height": 415
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      },
+      "spirit_fade": {
+        "file": "assets/vfx/spirit_fade.png",
+        "width": 442,
+        "height": 435,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "sourceRegion": {
+          "x": 843,
+          "y": 829,
+          "width": 422,
+          "height": 415
+        },
+        "transparent": true,
+        "edgeFeatherPx": 20
+      }
+    }
+  },
+  "sfx": {
+    "role_unlock": {
+      "file": "assets/sfx/role_unlock.wav",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "target_select": {
+      "file": "assets/sfx/target_select.wav",
+      "durationMs": 190,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "potion_ready": {
+      "file": "assets/sfx/potion_ready.wav",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "potion_throw": {
+      "file": "assets/sfx/potion_throw.wav",
+      "durationMs": 650,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "heal_impact": {
+      "file": "assets/sfx/heal_impact.wav",
+      "durationMs": 1350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "poison_splash": {
+      "file": "assets/sfx/poison_splash.wav",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "shield_cast": {
+      "file": "assets/sfx/shield_cast.wav",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "shield_block": {
+      "file": "assets/sfx/shield_block.wav",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "wolf_attack": {
+      "file": "assets/sfx/wolf_attack.wav",
+      "durationMs": 1020,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "seer_reveal": {
+      "file": "assets/sfx/seer_reveal.wav",
+      "durationMs": 1450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "cupid_link": {
+      "file": "assets/sfx/cupid_link.wav",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "hunter_release": {
+      "file": "assets/sfx/hunter_release.wav",
+      "durationMs": 610,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "vote_commit": {
+      "file": "assets/sfx/vote_commit.wav",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "spirit_depart": {
+      "file": "assets/sfx/spirit_depart.wav",
+      "durationMs": 1600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    },
+    "unavailable": {
+      "file": "assets/sfx/unavailable.wav",
+      "durationMs": 360,
+      "sampleRate": 44100,
+      "channels": 1,
+      "pcmBits": 16,
+      "description": "Original synthesized one-shot"
+    }
+  },
+  "skills": {
+    "witch_heal": {
+      "name": "Bình cứu",
+      "role": "witch",
+      "item": "heal_potion",
+      "kind": "arc_projectile",
+      "durationMs": 2150,
+      "phaseHint": "night",
+      "audience": "authorized_private",
+      "description": "Nâng bình xanh, bay đến mục tiêu, vòng hồi phục và ánh sáng màu lục.",
+      "timeline": [
+        {
+          "atMs": 0,
+          "sound": "potion_ready"
+        },
+        {
+          "atMs": 330,
+          "sound": "potion_throw"
+        },
+        {
+          "atMs": 950,
+          "vfx": "heal_aura"
+        },
+        {
+          "atMs": 950,
+          "sound": "heal_impact"
+        }
+      ],
+      "rulesHint": "Chỉ mục tiêu hợp lệ bị Sói chọn theo luật server; số lần dùng do server."
+    },
+    "witch_poison": {
+      "name": "Ném bình độc",
+      "role": "witch",
+      "item": "poison_potion",
+      "kind": "arc_projectile",
+      "durationMs": 2100,
+      "phaseHint": "night",
+      "audience": "authorized_private",
+      "description": "Ném bình tím theo quỹ đạo vòng cung, hiệu ứng khói tím khi tiếp cận mục tiêu.",
+      "timeline": [
+        {
+          "atMs": 0,
+          "sound": "potion_ready"
+        },
+        {
+          "atMs": 330,
+          "sound": "potion_throw"
+        },
+        {
+          "atMs": 950,
+          "vfx": "poison_splash"
+        },
+        {
+          "atMs": 950,
+          "sound": "poison_splash"
+        }
+      ],
+      "rulesHint": "Chỉ tiêu hao bình và xác định kết quả ở server, không dùng VFX để quyết định loại người."
+    },
+    "guard_cast": {
+      "name": "Tạo khiên bảo hộ",
+      "role": "guard",
+      "item": "guardian_shield",
+      "kind": "shield_cast",
+      "durationMs": 1950,
+      "phaseHint": "night",
+      "audience": "authorized_private",
+      "description": "Khiên xanh hiện ra, lớp vòm bảo hộ ôm quanh người được chọn.",
+      "timeline": [
+        {
+          "atMs": 0,
+          "sound": "shield_cast"
+        },
+        {
+          "atMs": 470,
+          "vfx": "shield_dome"
+        }
+      ],
+      "rulesHint": "Có hiệu lực theo luật hiện tại; không giả định tự bảo vệ được hay tránh mọi loại sát thương."
+    },
+    "guard_block": {
+      "name": "Khiên chặn đòn Sói",
+      "role": "guard",
+      "item": "guardian_shield",
+      "kind": "shield_block",
+      "durationMs": 1850,
+      "phaseHint": "night_resolution",
+      "audience": "authorized_private",
+      "description": "Vệt móng chạm khiên, lóe ánh xanh-vàng, khiên chặn đòn. Nhân vật không bị loại chỉ vì animation.",
+      "timeline": [
+        {
+          "atMs": 0,
+          "vfx": "shield_dome"
+        },
+        {
+          "atMs": 450,
+          "vfx": "wolf_slash"
+        },
+        {
+          "atMs": 450,
+          "sound": "wolf_attack"
+        },
+        {
+          "atMs": 680,
+          "vfx": "shield_block"
+        },
+        {
+          "atMs": 680,
+          "sound": "shield_block"
+        }
+      ],
+      "rulesHint": "Chỉ phát nếu server xác nhận đòn được chặn. Bảo vệ bị chọn làm nạn nhân không mặc nhiên miễn nhiễm."
+    },
+    "wolf_attack": {
+      "name": "Sói chọn tấn công",
+      "role": "wolf",
+      "item": "wolf_token",
+      "kind": "wolf_attack",
+      "durationMs": 1450,
+      "phaseHint": "night",
+      "audience": "authorized_private",
+      "description": "Huy hiệu Sói, vệt móng năng lượng và phản ứng ngắn, không máu me.",
+      "timeline": [
+        {
+          "atMs": 0,
+          "sound": "wolf_attack"
+        },
+        {
+          "atMs": 330,
+          "vfx": "wolf_slash"
+        }
+      ],
+      "rulesHint": "Chỉ hiển thị phần dành cho Sói hoặc người được phép. Kết quả thành công/chặn/cứu được resolve riêng."
+    },
+    "seer_inspect": {
+      "name": "Tiên tri soi",
+      "role": "seer",
+      "item": "seer_orb",
+      "kind": "seer",
+      "durationMs": 2100,
+      "phaseHint": "night",
+      "audience": "authorized_private",
+      "description": "Quả cầu sáng, vòng ánh tím và dấu mắt; kết quả chỉ hiển thị cho Tiên tri.",
+      "timeline": [
+        {
+          "atMs": 0,
+          "sound": "seer_reveal"
+        },
+        {
+          "atMs": 650,
+          "vfx": "seer_insight"
+        }
+      ],
+      "rulesHint": "Nội dung kết quả lấy từ server: không tự suy ra role bằng VFX."
+    },
+    "cupid_link": {
+      "name": "Ghép đôi",
+      "role": "cupid",
+      "item": "cupid_charm",
+      "kind": "link",
+      "durationMs": 2150,
+      "phaseHint": "configured_role_phase",
+      "audience": "authorized_private",
+      "description": "Hai tim bay về hai người được chọn, nối bằng vòng cung vàng.",
+      "timeline": [
+        {
+          "atMs": 0,
+          "sound": "cupid_link"
+        },
+        {
+          "atMs": 450,
+          "vfx": "cupid_link"
+        }
+      ],
+      "rulesHint": "Hai mục tiêu hợp lệ do server và luật hiện tại xác nhận."
+    },
+    "hunter_release": {
+      "name": "Thợ săn tung chiêu",
+      "role": "hunter",
+      "item": "hunter_bow",
+      "kind": "projectile",
+      "durationMs": 1550,
+      "phaseHint": "server_authorized_trigger",
+      "audience": "authorized_private",
+      "description": "Dải năng lượng vàng bay đến mục tiêu, kết quả tách khỏi animation.",
+      "timeline": [
+        {
+          "atMs": 300,
+          "sound": "hunter_release"
+        },
+        {
+          "atMs": 350,
+          "vfx": "hunter_trail"
+        }
+      ],
+      "rulesHint": "Chỉ kích hoạt theo cơ chế Thợ săn của game; không mặc định được dùng bất kỳ lúc nào."
+    },
+    "vote_commit": {
+      "name": "Chốt biểu quyết",
+      "role": "all",
+      "item": "vote_token",
+      "kind": "vote",
+      "durationMs": 1200,
+      "phaseHint": "voting",
+      "audience": "phase_policy",
+      "description": "Con dấu lá phiếu xuất hiện tại mục tiêu, vòng nhấn nhẹ.",
+      "timeline": [
+        {
+          "atMs": 220,
+          "sound": "vote_commit"
+        }
+      ],
+      "rulesHint": "Hiển thị phiếu công khai/riêng theo chính sách của phòng; server kiểm phiếu."
+    },
+    "public_spirit": {
+      "name": "Linh hồn rời làng",
+      "role": "system",
+      "item": "spirit_charm",
+      "kind": "spirit",
+      "durationMs": 2450,
+      "phaseHint": "dawn_or_judgment",
+      "audience": "public_sanitized",
+      "description": "Nhân vật mờ đi, linh hồn xanh bạc bay lên; dùng cho thông báo công khai đã hợp lệ.",
+      "timeline": [
+        {
+          "atMs": 250,
+          "sound": "spirit_depart"
+        },
+        {
+          "atMs": 350,
+          "vfx": "spirit_fade"
+        }
+      ],
+      "rulesHint": "Chỉ phát cho kết quả mà server đã công bố; không tiết lộ nguyên nhân, vai trò hoặc kẻ đã chọn."
+    }
+  },
+  "roleMenu": {
+    "witch": [
+      "witch_heal",
+      "witch_poison"
+    ],
+    "guard": [
+      "guard_cast",
+      "guard_block"
+    ],
+    "wolf": [
+      "wolf_attack"
+    ],
+    "seer": [
+      "seer_inspect"
+    ],
+    "cupid": [
+      "cupid_link"
+    ],
+    "hunter": [
+      "hunter_release"
+    ],
+    "all": [
+      "vote_commit"
+    ],
+    "system": [
+      "public_spirit"
+    ]
+  },
+  "uiSounds": {
+    "unlock": "role_unlock",
+    "select": "target_select",
+    "unavailable": "unavailable"
+  },
+  "policy": {
+    "authorization": "server authority; effect events sent only to eligible clients; never broadcast hidden actor/target or secret result",
+    "previewOnly": [
+      "guard_block",
+      "public_spirit"
+    ],
+    "roleRules": "reference examples; existing game configuration controls actual cooldowns, stock, targeting and phase"
+  },
+  "demo": {
+    "background": "assets/demo/village_night.png",
+    "actor": "assets/demo/player_east.png",
+    "target": "assets/demo/player_west.png",
+    "reaction": "assets/demo/player_surprised.png",
+    "characterAnchor": {
+      "x": 192,
+      "y": 352,
+      "width": 384,
+      "height": 384
+    }
+  }
+}

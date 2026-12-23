@@ -1,0 +1,30 @@
+{
+  "atlas": "icons.webp",
+  "cell": 96,
+  "columns": 6,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "sprites": [
+    "trust",
+    "doubt",
+    "wolf",
+    "unknown",
+    "pen",
+    "mail",
+    "add",
+    "unfriend",
+    "block",
+    "lock",
+    "lost",
+    "aim",
+    "victory",
+    "defeat",
+    "mvp",
+    "guide",
+    "skip",
+    "talk"
+  ],
+  "source": "DTL • scripts/build-village-ui.mjs"
+}

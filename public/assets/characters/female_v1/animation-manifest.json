@@ -1,0 +1,2442 @@
+{
+  "version": "1.0-female-preview",
+  "character": "default-female",
+  "frameSize": {
+    "width": 384,
+    "height": 384
+  },
+  "anchorPx": {
+    "x": 192,
+    "y": 352
+  },
+  "coordinateSystem": "origin top-left; world position is ground anchor",
+  "directions": [
+    "north",
+    "south",
+    "east",
+    "west"
+  ],
+  "directionPolicy": {
+    "locomotion": "all 4 directions",
+    "emotes": "east/west only; face target for interaction; do not rotate the raster sprite for north/south",
+    "mirroring": "west frames are deterministic horizontal mirrors of east; not separately illustrated"
+  },
+  "notes": [
+    "Frames preserve the original atlas artwork; transparent-gap row extraction, padding and mirroring only.",
+    "Anchor is an approximate visual head-centered horizontal estimate; verify gait and foot contact in target engine.",
+    "Female V1 preview, not a final production animation pack. Emote transitions contain limited key poses.",
+    "Visual lift is render-only; it must not modify hitbox or authoritative world position."
+  ],
+  "frames": {
+    "run_east_01": {
+      "file": "assets/frames/run_east_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 315,
+        "h": 311
+      },
+      "opaqueBounds": {
+        "x": 101,
+        "y": 88,
+        "w": 165,
+        "h": 265
+      },
+      "mirrored": false
+    },
+    "run_west_01": {
+      "file": "assets/frames/run_west_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 315,
+        "h": 311
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_01"
+    },
+    "run_east_02": {
+      "file": "assets/frames/run_east_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 1,
+        "x": 315,
+        "y": 0,
+        "w": 315,
+        "h": 311
+      },
+      "opaqueBounds": {
+        "x": 99,
+        "y": 85,
+        "w": 156,
+        "h": 268
+      },
+      "mirrored": false
+    },
+    "run_west_02": {
+      "file": "assets/frames/run_west_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 1,
+        "x": 315,
+        "y": 0,
+        "w": 315,
+        "h": 311
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_02"
+    },
+    "run_east_03": {
+      "file": "assets/frames/run_east_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 2,
+        "x": 630,
+        "y": 0,
+        "w": 315,
+        "h": 311
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 83,
+        "w": 135,
+        "h": 270
+      },
+      "mirrored": false
+    },
+    "run_west_03": {
+      "file": "assets/frames/run_west_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 2,
+        "x": 630,
+        "y": 0,
+        "w": 315,
+        "h": 311
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_03"
+    },
+    "run_east_04": {
+      "file": "assets/frames/run_east_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 3,
+        "x": 945,
+        "y": 0,
+        "w": 316,
+        "h": 311
+      },
+      "opaqueBounds": {
+        "x": 104,
+        "y": 118,
+        "w": 163,
+        "h": 235
+      },
+      "mirrored": false
+    },
+    "run_west_04": {
+      "file": "assets/frames/run_west_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 3,
+        "x": 945,
+        "y": 0,
+        "w": 316,
+        "h": 311
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_04"
+    },
+    "run_east_05": {
+      "file": "assets/frames/run_east_05.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 311,
+        "w": 315,
+        "h": 299
+      },
+      "opaqueBounds": {
+        "x": 95,
+        "y": 93,
+        "w": 169,
+        "h": 260
+      },
+      "mirrored": false
+    },
+    "run_west_05": {
+      "file": "assets/frames/run_west_05.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 311,
+        "w": 315,
+        "h": 299
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_05"
+    },
+    "run_east_06": {
+      "file": "assets/frames/run_east_06.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 1,
+        "x": 315,
+        "y": 311,
+        "w": 315,
+        "h": 299
+      },
+      "opaqueBounds": {
+        "x": 107,
+        "y": 90,
+        "w": 148,
+        "h": 263
+      },
+      "mirrored": false
+    },
+    "run_west_06": {
+      "file": "assets/frames/run_west_06.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 1,
+        "x": 315,
+        "y": 311,
+        "w": 315,
+        "h": 299
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_06"
+    },
+    "run_east_07": {
+      "file": "assets/frames/run_east_07.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 2,
+        "x": 630,
+        "y": 311,
+        "w": 315,
+        "h": 299
+      },
+      "opaqueBounds": {
+        "x": 119,
+        "y": 90,
+        "w": 138,
+        "h": 263
+      },
+      "mirrored": false
+    },
+    "run_west_07": {
+      "file": "assets/frames/run_west_07.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 2,
+        "x": 630,
+        "y": 311,
+        "w": 315,
+        "h": 299
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_07"
+    },
+    "run_east_08": {
+      "file": "assets/frames/run_east_08.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 3,
+        "x": 945,
+        "y": 311,
+        "w": 316,
+        "h": 299
+      },
+      "opaqueBounds": {
+        "x": 96,
+        "y": 117,
+        "w": 169,
+        "h": 236
+      },
+      "mirrored": false
+    },
+    "run_west_08": {
+      "file": "assets/frames/run_west_08.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 3,
+        "x": 945,
+        "y": 311,
+        "w": 316,
+        "h": 299
+      },
+      "mirrored": true,
+      "mirrorOf": "run_east_08"
+    },
+    "walk_east_01": {
+      "file": "assets/frames/walk_east_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 610,
+        "w": 315,
+        "h": 301
+      },
+      "opaqueBounds": {
+        "x": 122,
+        "y": 90,
+        "w": 142,
+        "h": 263
+      },
+      "mirrored": false
+    },
+    "walk_west_01": {
+      "file": "assets/frames/walk_west_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 610,
+        "w": 315,
+        "h": 301
+      },
+      "mirrored": true,
+      "mirrorOf": "walk_east_01"
+    },
+    "walk_east_02": {
+      "file": "assets/frames/walk_east_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 1,
+        "x": 315,
+        "y": 610,
+        "w": 315,
+        "h": 301
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 89,
+        "w": 132,
+        "h": 264
+      },
+      "mirrored": false
+    },
+    "walk_west_02": {
+      "file": "assets/frames/walk_west_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 1,
+        "x": 315,
+        "y": 610,
+        "w": 315,
+        "h": 301
+      },
+      "mirrored": true,
+      "mirrorOf": "walk_east_02"
+    },
+    "walk_east_03": {
+      "file": "assets/frames/walk_east_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 2,
+        "x": 630,
+        "y": 610,
+        "w": 315,
+        "h": 301
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 89,
+        "w": 139,
+        "h": 264
+      },
+      "mirrored": false
+    },
+    "walk_west_03": {
+      "file": "assets/frames/walk_west_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 2,
+        "x": 630,
+        "y": 610,
+        "w": 315,
+        "h": 301
+      },
+      "mirrored": true,
+      "mirrorOf": "walk_east_03"
+    },
+    "walk_east_04": {
+      "file": "assets/frames/walk_east_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 3,
+        "x": 945,
+        "y": 610,
+        "w": 316,
+        "h": 301
+      },
+      "opaqueBounds": {
+        "x": 122,
+        "y": 90,
+        "w": 133,
+        "h": 263
+      },
+      "mirrored": false
+    },
+    "walk_west_04": {
+      "file": "assets/frames/walk_west_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 3,
+        "x": 945,
+        "y": 610,
+        "w": 316,
+        "h": 301
+      },
+      "mirrored": true,
+      "mirrorOf": "walk_east_04"
+    },
+    "idle_east": {
+      "file": "assets/frames/idle_east.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 911,
+        "w": 315,
+        "h": 336
+      },
+      "opaqueBounds": {
+        "x": 122,
+        "y": 62,
+        "w": 133,
+        "h": 291
+      },
+      "mirrored": false
+    },
+    "idle_west": {
+      "file": "assets/frames/idle_west.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 911,
+        "w": 315,
+        "h": 336
+      },
+      "mirrored": true,
+      "mirrorOf": "idle_east"
+    },
+    "chair_east_alt": {
+      "file": "assets/frames/chair_east_alt.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 1,
+        "x": 315,
+        "y": 911,
+        "w": 315,
+        "h": 336
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 74,
+        "w": 164,
+        "h": 279
+      },
+      "mirrored": false
+    },
+    "chair_west_alt": {
+      "file": "assets/frames/chair_west_alt.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 1,
+        "x": 315,
+        "y": 911,
+        "w": 315,
+        "h": 336
+      },
+      "mirrored": true,
+      "mirrorOf": "chair_east_alt"
+    },
+    "vote_east": {
+      "file": "assets/frames/vote_east.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 2,
+        "x": 630,
+        "y": 911,
+        "w": 315,
+        "h": 336
+      },
+      "opaqueBounds": {
+        "x": 113,
+        "y": 64,
+        "w": 164,
+        "h": 289
+      },
+      "mirrored": false
+    },
+    "vote_west": {
+      "file": "assets/frames/vote_west.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 2,
+        "x": 630,
+        "y": 911,
+        "w": 315,
+        "h": 336
+      },
+      "mirrored": true,
+      "mirrorOf": "vote_east"
+    },
+    "surprised_east": {
+      "file": "assets/frames/surprised_east.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 3,
+        "x": 945,
+        "y": 911,
+        "w": 316,
+        "h": 336
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 68,
+        "w": 162,
+        "h": 285
+      },
+      "mirrored": false
+    },
+    "surprised_west": {
+      "file": "assets/frames/surprised_west.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/01_side_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 3,
+        "x": 945,
+        "y": 911,
+        "w": 316,
+        "h": 336
+      },
+      "mirrored": true,
+      "mirrorOf": "surprised_east"
+    },
+    "run_south_01": {
+      "file": "assets/frames/run_south_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 313,
+        "h": 312
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 72,
+        "w": 142,
+        "h": 281
+      },
+      "mirrored": false
+    },
+    "run_south_02": {
+      "file": "assets/frames/run_south_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 1,
+        "x": 313,
+        "y": 0,
+        "w": 314,
+        "h": 312
+      },
+      "opaqueBounds": {
+        "x": 122,
+        "y": 72,
+        "w": 138,
+        "h": 281
+      },
+      "mirrored": false
+    },
+    "run_south_03": {
+      "file": "assets/frames/run_south_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 2,
+        "x": 627,
+        "y": 0,
+        "w": 313,
+        "h": 312
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 73,
+        "w": 143,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "run_south_04": {
+      "file": "assets/frames/run_south_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 3,
+        "x": 940,
+        "y": 0,
+        "w": 314,
+        "h": 312
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 73,
+        "w": 135,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "run_north_01": {
+      "file": "assets/frames/run_north_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 312,
+        "w": 313,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 119,
+        "y": 71,
+        "w": 142,
+        "h": 282
+      },
+      "mirrored": false
+    },
+    "run_north_02": {
+      "file": "assets/frames/run_north_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 1,
+        "x": 313,
+        "y": 312,
+        "w": 314,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 125,
+        "y": 71,
+        "w": 142,
+        "h": 282
+      },
+      "mirrored": false
+    },
+    "run_north_03": {
+      "file": "assets/frames/run_north_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 2,
+        "x": 627,
+        "y": 312,
+        "w": 313,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 71,
+        "w": 142,
+        "h": 282
+      },
+      "mirrored": false
+    },
+    "run_north_04": {
+      "file": "assets/frames/run_north_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 3,
+        "x": 940,
+        "y": 312,
+        "w": 314,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 126,
+        "y": 71,
+        "w": 141,
+        "h": 282
+      },
+      "mirrored": false
+    },
+    "walk_south_01": {
+      "file": "assets/frames/walk_south_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 626,
+        "w": 313,
+        "h": 313
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 74,
+        "w": 133,
+        "h": 279
+      },
+      "mirrored": false
+    },
+    "walk_south_02": {
+      "file": "assets/frames/walk_south_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 1,
+        "x": 313,
+        "y": 626,
+        "w": 314,
+        "h": 313
+      },
+      "opaqueBounds": {
+        "x": 125,
+        "y": 73,
+        "w": 131,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "walk_south_03": {
+      "file": "assets/frames/walk_south_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 2,
+        "x": 627,
+        "y": 626,
+        "w": 313,
+        "h": 313
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 74,
+        "w": 136,
+        "h": 279
+      },
+      "mirrored": false
+    },
+    "walk_south_04": {
+      "file": "assets/frames/walk_south_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 3,
+        "x": 940,
+        "y": 626,
+        "w": 314,
+        "h": 313
+      },
+      "opaqueBounds": {
+        "x": 125,
+        "y": 76,
+        "w": 135,
+        "h": 277
+      },
+      "mirrored": false
+    },
+    "walk_north_01": {
+      "file": "assets/frames/walk_north_01.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 939,
+        "w": 313,
+        "h": 315
+      },
+      "opaqueBounds": {
+        "x": 127,
+        "y": 76,
+        "w": 132,
+        "h": 277
+      },
+      "mirrored": false
+    },
+    "walk_north_02": {
+      "file": "assets/frames/walk_north_02.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 1,
+        "x": 313,
+        "y": 939,
+        "w": 314,
+        "h": 315
+      },
+      "opaqueBounds": {
+        "x": 127,
+        "y": 77,
+        "w": 131,
+        "h": 276
+      },
+      "mirrored": false
+    },
+    "walk_north_03": {
+      "file": "assets/frames/walk_north_03.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 2,
+        "x": 627,
+        "y": 939,
+        "w": 313,
+        "h": 315
+      },
+      "opaqueBounds": {
+        "x": 127,
+        "y": 76,
+        "w": 131,
+        "h": 277
+      },
+      "mirrored": false
+    },
+    "walk_north_04": {
+      "file": "assets/frames/walk_north_04.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/02_front_back_motion.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 3,
+        "x": 940,
+        "y": 939,
+        "w": 314,
+        "h": 315
+      },
+      "opaqueBounds": {
+        "x": 127,
+        "y": 77,
+        "w": 134,
+        "h": 276
+      },
+      "mirrored": false
+    },
+    "idle_south": {
+      "file": "assets/frames/idle_south.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 0,
+        "x": 0,
+        "y": 0,
+        "w": 315,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 122,
+        "y": 65,
+        "w": 136,
+        "h": 288
+      },
+      "mirrored": false
+    },
+    "idle_north": {
+      "file": "assets/frames/idle_north.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 1,
+        "x": 315,
+        "y": 0,
+        "w": 315,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 124,
+        "y": 66,
+        "w": 136,
+        "h": 287
+      },
+      "mirrored": false
+    },
+    "chair_east": {
+      "file": "assets/frames/chair_east.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 2,
+        "x": 630,
+        "y": 0,
+        "w": 315,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 120,
+        "y": 79,
+        "w": 169,
+        "h": 274
+      },
+      "mirrored": false
+    },
+    "chair_west": {
+      "file": "assets/frames/chair_west.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 2,
+        "x": 630,
+        "y": 0,
+        "w": 315,
+        "h": 314
+      },
+      "mirrored": true,
+      "mirrorOf": "chair_east"
+    },
+    "floor_east": {
+      "file": "assets/frames/floor_east.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 3,
+        "x": 945,
+        "y": 0,
+        "w": 316,
+        "h": 314
+      },
+      "opaqueBounds": {
+        "x": 115,
+        "y": 105,
+        "w": 175,
+        "h": 248
+      },
+      "mirrored": false
+    },
+    "floor_west": {
+      "file": "assets/frames/floor_west.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 0,
+        "col": 3,
+        "x": 945,
+        "y": 0,
+        "w": 316,
+        "h": 314
+      },
+      "mirrored": true,
+      "mirrorOf": "floor_east"
+    },
+    "heart_east_prepare": {
+      "file": "assets/frames/heart_east_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 314,
+        "w": 315,
+        "h": 308
+      },
+      "opaqueBounds": {
+        "x": 120,
+        "y": 73,
+        "w": 138,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "heart_west_prepare": {
+      "file": "assets/frames/heart_west_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 0,
+        "x": 0,
+        "y": 314,
+        "w": 315,
+        "h": 308
+      },
+      "mirrored": true,
+      "mirrorOf": "heart_east_prepare"
+    },
+    "heart_east_release": {
+      "file": "assets/frames/heart_east_release.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 1,
+        "x": 315,
+        "y": 314,
+        "w": 315,
+        "h": 308
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 73,
+        "w": 169,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "heart_west_release": {
+      "file": "assets/frames/heart_west_release.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 1,
+        "x": 315,
+        "y": 314,
+        "w": 315,
+        "h": 308
+      },
+      "mirrored": true,
+      "mirrorOf": "heart_east_release"
+    },
+    "like_east_prepare": {
+      "file": "assets/frames/like_east_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 2,
+        "x": 630,
+        "y": 314,
+        "w": 315,
+        "h": 308
+      },
+      "opaqueBounds": {
+        "x": 122,
+        "y": 73,
+        "w": 158,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "like_west_prepare": {
+      "file": "assets/frames/like_west_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 2,
+        "x": 630,
+        "y": 314,
+        "w": 315,
+        "h": 308
+      },
+      "mirrored": true,
+      "mirrorOf": "like_east_prepare"
+    },
+    "like_east_hold": {
+      "file": "assets/frames/like_east_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 3,
+        "x": 945,
+        "y": 314,
+        "w": 316,
+        "h": 308
+      },
+      "opaqueBounds": {
+        "x": 123,
+        "y": 73,
+        "w": 164,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "like_west_hold": {
+      "file": "assets/frames/like_west_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 1,
+        "col": 3,
+        "x": 945,
+        "y": 314,
+        "w": 316,
+        "h": 308
+      },
+      "mirrored": true,
+      "mirrorOf": "like_east_hold"
+    },
+    "dislike_east_prepare": {
+      "file": "assets/frames/dislike_east_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 622,
+        "w": 315,
+        "h": 307
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 74,
+        "w": 163,
+        "h": 279
+      },
+      "mirrored": false
+    },
+    "dislike_west_prepare": {
+      "file": "assets/frames/dislike_west_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 0,
+        "x": 0,
+        "y": 622,
+        "w": 315,
+        "h": 307
+      },
+      "mirrored": true,
+      "mirrorOf": "dislike_east_prepare"
+    },
+    "dislike_east_hold": {
+      "file": "assets/frames/dislike_east_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 1,
+        "x": 315,
+        "y": 622,
+        "w": 315,
+        "h": 307
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 73,
+        "w": 178,
+        "h": 280
+      },
+      "mirrored": false
+    },
+    "dislike_west_hold": {
+      "file": "assets/frames/dislike_west_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 1,
+        "x": 315,
+        "y": 622,
+        "w": 315,
+        "h": 307
+      },
+      "mirrored": true,
+      "mirrorOf": "dislike_east_hold"
+    },
+    "think_east_prepare": {
+      "file": "assets/frames/think_east_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 2,
+        "x": 630,
+        "y": 622,
+        "w": 315,
+        "h": 307
+      },
+      "opaqueBounds": {
+        "x": 120,
+        "y": 72,
+        "w": 155,
+        "h": 281
+      },
+      "mirrored": false
+    },
+    "think_west_prepare": {
+      "file": "assets/frames/think_west_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 2,
+        "x": 630,
+        "y": 622,
+        "w": 315,
+        "h": 307
+      },
+      "mirrored": true,
+      "mirrorOf": "think_east_prepare"
+    },
+    "think_east_hold": {
+      "file": "assets/frames/think_east_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 3,
+        "x": 945,
+        "y": 622,
+        "w": 316,
+        "h": 307
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 72,
+        "w": 147,
+        "h": 281
+      },
+      "mirrored": false
+    },
+    "think_west_hold": {
+      "file": "assets/frames/think_west_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 2,
+        "col": 3,
+        "x": 945,
+        "y": 622,
+        "w": 316,
+        "h": 307
+      },
+      "mirrored": true,
+      "mirrorOf": "think_east_hold"
+    },
+    "point_east_prepare": {
+      "file": "assets/frames/point_east_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 929,
+        "w": 315,
+        "h": 318
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 68,
+        "w": 141,
+        "h": 285
+      },
+      "mirrored": false
+    },
+    "point_west_prepare": {
+      "file": "assets/frames/point_west_prepare.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 0,
+        "x": 0,
+        "y": 929,
+        "w": 315,
+        "h": 318
+      },
+      "mirrored": true,
+      "mirrorOf": "point_east_prepare"
+    },
+    "point_east_hold": {
+      "file": "assets/frames/point_east_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 1,
+        "x": 315,
+        "y": 929,
+        "w": 315,
+        "h": 318
+      },
+      "opaqueBounds": {
+        "x": 121,
+        "y": 70,
+        "w": 189,
+        "h": 283
+      },
+      "mirrored": false
+    },
+    "point_west_hold": {
+      "file": "assets/frames/point_west_hold.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 1,
+        "x": 315,
+        "y": 929,
+        "w": 315,
+        "h": 318
+      },
+      "mirrored": true,
+      "mirrorOf": "point_east_hold"
+    },
+    "jump_east_crouch": {
+      "file": "assets/frames/jump_east_crouch.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 2,
+        "x": 630,
+        "y": 929,
+        "w": 315,
+        "h": 318
+      },
+      "opaqueBounds": {
+        "x": 90,
+        "y": 101,
+        "w": 171,
+        "h": 252
+      },
+      "mirrored": false
+    },
+    "jump_west_crouch": {
+      "file": "assets/frames/jump_west_crouch.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 2,
+        "x": 630,
+        "y": 929,
+        "w": 315,
+        "h": 318
+      },
+      "mirrored": true,
+      "mirrorOf": "jump_east_crouch"
+    },
+    "jump_east_air": {
+      "file": "assets/frames/jump_east_air.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 3,
+        "x": 945,
+        "y": 929,
+        "w": 316,
+        "h": 318
+      },
+      "opaqueBounds": {
+        "x": 104,
+        "y": 95,
+        "w": 185,
+        "h": 258
+      },
+      "mirrored": false
+    },
+    "jump_west_air": {
+      "file": "assets/frames/jump_west_air.png",
+      "width": 384,
+      "height": 384,
+      "anchor": {
+        "x": 192,
+        "y": 352
+      },
+      "sourceAtlas": "assets/atlases/03_emotes_and_poses.png",
+      "sourceCell": {
+        "row": 3,
+        "col": 3,
+        "x": 945,
+        "y": 929,
+        "w": 316,
+        "h": 318
+      },
+      "mirrored": true,
+      "mirrorOf": "jump_east_air"
+    }
+  },
+  "animations": {
+    "idle": {
+      "east": {
+        "frames": [
+          "idle_east"
+        ],
+        "durationsMs": [
+          1000
+        ],
+        "loop": true
+      },
+      "west": {
+        "frames": [
+          "idle_west"
+        ],
+        "durationsMs": [
+          1000
+        ],
+        "loop": true
+      },
+      "north": {
+        "frames": [
+          "idle_north"
+        ],
+        "durationsMs": [
+          1000
+        ],
+        "loop": true
+      },
+      "south": {
+        "frames": [
+          "idle_south"
+        ],
+        "durationsMs": [
+          1000
+        ],
+        "loop": true
+      }
+    },
+    "walk": {
+      "east": {
+        "frames": [
+          "walk_east_01",
+          "walk_east_02",
+          "walk_east_03",
+          "walk_east_04"
+        ],
+        "durationsMs": [
+          143,
+          143,
+          143,
+          143
+        ],
+        "loop": true
+      },
+      "west": {
+        "frames": [
+          "walk_west_01",
+          "walk_west_02",
+          "walk_west_03",
+          "walk_west_04"
+        ],
+        "durationsMs": [
+          143,
+          143,
+          143,
+          143
+        ],
+        "loop": true
+      },
+      "north": {
+        "frames": [
+          "walk_north_01",
+          "walk_north_02",
+          "walk_north_03",
+          "walk_north_04"
+        ],
+        "durationsMs": [
+          167,
+          167,
+          167,
+          167
+        ],
+        "loop": true
+      },
+      "south": {
+        "frames": [
+          "walk_south_01",
+          "walk_south_02",
+          "walk_south_03",
+          "walk_south_04"
+        ],
+        "durationsMs": [
+          167,
+          167,
+          167,
+          167
+        ],
+        "loop": true
+      }
+    },
+    "run": {
+      "east": {
+        "frames": [
+          "run_east_01",
+          "run_east_02",
+          "run_east_03",
+          "run_east_04",
+          "run_east_05",
+          "run_east_06",
+          "run_east_07",
+          "run_east_08"
+        ],
+        "durationsMs": [
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71
+        ],
+        "loop": true,
+        "visualLiftPx": [
+          0,
+          0,
+          0,
+          24,
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      "west": {
+        "frames": [
+          "run_west_01",
+          "run_west_02",
+          "run_west_03",
+          "run_west_04",
+          "run_west_05",
+          "run_west_06",
+          "run_west_07",
+          "run_west_08"
+        ],
+        "durationsMs": [
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71
+        ],
+        "loop": true,
+        "visualLiftPx": [
+          0,
+          0,
+          0,
+          24,
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      "north": {
+        "frames": [
+          "run_north_01",
+          "run_north_02",
+          "run_north_03",
+          "run_north_04"
+        ],
+        "durationsMs": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "loop": true,
+        "visualLiftPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "south": {
+        "frames": [
+          "run_south_01",
+          "run_south_02",
+          "run_south_03",
+          "run_south_04"
+        ],
+        "durationsMs": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "loop": true,
+        "visualLiftPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "chair": {
+      "east": {
+        "frames": [
+          "jump_east_crouch",
+          "chair_east"
+        ],
+        "durationsMs": [
+          180,
+          1000
+        ],
+        "loop": false,
+        "holdLast": true
+      },
+      "west": {
+        "frames": [
+          "jump_west_crouch",
+          "chair_west"
+        ],
+        "durationsMs": [
+          180,
+          1000
+        ],
+        "loop": false,
+        "holdLast": true
+      }
+    },
+    "floor": {
+      "east": {
+        "frames": [
+          "jump_east_crouch",
+          "floor_east"
+        ],
+        "durationsMs": [
+          180,
+          1000
+        ],
+        "loop": false,
+        "holdLast": true
+      },
+      "west": {
+        "frames": [
+          "jump_west_crouch",
+          "floor_west"
+        ],
+        "durationsMs": [
+          180,
+          1000
+        ],
+        "loop": false,
+        "holdLast": true
+      }
+    },
+    "standFromChair": {
+      "east": {
+        "frames": [
+          "chair_east",
+          "jump_east_crouch",
+          "idle_east"
+        ],
+        "durationsMs": [
+          180,
+          220,
+          100
+        ],
+        "loop": false,
+        "next": "idle"
+      },
+      "west": {
+        "frames": [
+          "chair_west",
+          "jump_west_crouch",
+          "idle_west"
+        ],
+        "durationsMs": [
+          180,
+          220,
+          100
+        ],
+        "loop": false,
+        "next": "idle"
+      }
+    },
+    "standFromFloor": {
+      "east": {
+        "frames": [
+          "floor_east",
+          "jump_east_crouch",
+          "idle_east"
+        ],
+        "durationsMs": [
+          180,
+          220,
+          100
+        ],
+        "loop": false,
+        "next": "idle"
+      },
+      "west": {
+        "frames": [
+          "floor_west",
+          "jump_west_crouch",
+          "idle_west"
+        ],
+        "durationsMs": [
+          180,
+          220,
+          100
+        ],
+        "loop": false,
+        "next": "idle"
+      }
+    },
+    "jump": {
+      "east": {
+        "frames": [
+          "jump_east_crouch",
+          "jump_east_air",
+          "jump_east_crouch",
+          "idle_east"
+        ],
+        "durationsMs": [
+          230,
+          700,
+          170,
+          350
+        ],
+        "loop": false,
+        "next": "idle",
+        "visualLift": {
+          "frameIndex": 1,
+          "curve": "parabola",
+          "maxPx": 68
+        }
+      },
+      "west": {
+        "frames": [
+          "jump_west_crouch",
+          "jump_west_air",
+          "jump_west_crouch",
+          "idle_west"
+        ],
+        "durationsMs": [
+          230,
+          700,
+          170,
+          350
+        ],
+        "loop": false,
+        "next": "idle",
+        "visualLift": {
+          "frameIndex": 1,
+          "curve": "parabola",
+          "maxPx": 68
+        }
+      }
+    },
+    "heart": {
+      "east": {
+        "frames": [
+          "idle_east",
+          "heart_east_prepare",
+          "heart_east_release",
+          "idle_east"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1650,
+          250
+        ],
+        "loop": false,
+        "next": "idle",
+        "event": {
+          "name": "heartProjectile",
+          "atMs": 450,
+          "targetRequired": true
+        }
+      },
+      "west": {
+        "frames": [
+          "idle_west",
+          "heart_west_prepare",
+          "heart_west_release",
+          "idle_west"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1650,
+          250
+        ],
+        "loop": false,
+        "next": "idle",
+        "event": {
+          "name": "heartProjectile",
+          "atMs": 450,
+          "targetRequired": true
+        }
+      }
+    },
+    "like": {
+      "east": {
+        "frames": [
+          "idle_east",
+          "like_east_prepare",
+          "like_east_hold",
+          "idle_east"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle"
+      },
+      "west": {
+        "frames": [
+          "idle_west",
+          "like_west_prepare",
+          "like_west_hold",
+          "idle_west"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle"
+      }
+    },
+    "dislike": {
+      "east": {
+        "frames": [
+          "idle_east",
+          "dislike_east_prepare",
+          "dislike_east_hold",
+          "idle_east"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle"
+      },
+      "west": {
+        "frames": [
+          "idle_west",
+          "dislike_west_prepare",
+          "dislike_west_hold",
+          "idle_west"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle"
+      }
+    },
+    "think": {
+      "east": {
+        "frames": [
+          "idle_east",
+          "think_east_prepare",
+          "think_east_hold",
+          "idle_east"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle"
+      },
+      "west": {
+        "frames": [
+          "idle_west",
+          "think_west_prepare",
+          "think_west_hold",
+          "idle_west"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle"
+      }
+    },
+    "point": {
+      "east": {
+        "frames": [
+          "idle_east",
+          "point_east_prepare",
+          "point_east_hold",
+          "idle_east"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle",
+        "targetRequired": true
+      },
+      "west": {
+        "frames": [
+          "idle_west",
+          "point_west_prepare",
+          "point_west_hold",
+          "idle_west"
+        ],
+        "durationsMs": [
+          120,
+          330,
+          1600,
+          250
+        ],
+        "loop": false,
+        "next": "idle",
+        "targetRequired": true
+      }
+    },
+    "vote": {
+      "east": {
+        "frames": [
+          "idle_east",
+          "vote_east",
+          "idle_east"
+        ],
+        "durationsMs": [
+          180,
+          1900,
+          300
+        ],
+        "loop": false,
+        "next": "idle"
+      },
+      "west": {
+        "frames": [
+          "idle_west",
+          "vote_west",
+          "idle_west"
+        ],
+        "durationsMs": [
+          180,
+          1900,
+          300
+        ],
+        "loop": false,
+        "next": "idle"
+      }
+    },
+    "surprised": {
+      "east": {
+        "frames": [
+          "idle_east",
+          "surprised_east",
+          "idle_east"
+        ],
+        "durationsMs": [
+          180,
+          1900,
+          300
+        ],
+        "loop": false,
+        "next": "idle"
+      },
+      "west": {
+        "frames": [
+          "idle_west",
+          "surprised_west",
+          "idle_west"
+        ],
+        "durationsMs": [
+          180,
+          1900,
+          300
+        ],
+        "loop": false,
+        "next": "idle"
+      }
+    }
+  }
+}

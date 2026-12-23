@@ -1,0 +1,17 @@
+{
+  "version":"1.0.0-preview",
+  "world":{"width":1672,"height":941,"units":"design-pixels"},
+  "assets":{
+    "grave":{"file":"assets/props/memorial_grave.png","width":480,"height":552,"anchor":{"x":0.5,"y":0.99},"widthMultiplierForSeat":1.13,"nameplate":{"x":0.5,"y":0.475,"maxWidthRatio":0.51}},
+    "stool":{"file":"assets/props/stool.png","anchor":{"x":0.5,"y":0.98}},
+    "ghostMale":{"file":"assets/characters/male_ghost.png","native":[333,534],"anchor":{"x":0.5,"y":1}},
+    "ghostFemale":{"file":"assets/characters/female_ghost.png","native":[331,534],"anchor":{"x":0.5,"y":1}},
+    "sound":{"file":"assets/sfx/spirit_depart.wav","usage":"public memorial transition, if enabled"},
+    "demoBase":{"file":"assets/demo/village_no_seats.png","note":"seats omitted; map geometry based on existing layered day map; night demo uses tint"}
+  },
+  "seatLayout":"preview/seats.js",
+  "transition":{"durationMs":2200,"chairFade":[0,836],"graveFade":[616,1452],"ghostFade":[1056,1826],"ghostMoveAfterMs":2200},
+  "ghostMotion":{"speedPxPerSec":185,"drawHeightPx":152,"hoverPx":24,"bobAmplitudePx":6,"bounds":{"minX":240,"maxX":1400,"minY":280,"maxY":820},"directions":"east/west mirrored full sprite; vertical moves retain horizontal facing"},
+  "visibility":{"grave":"public after authoritative reveal","ghost":"authorized dead viewers only","liveMovement":"locked throughout active round except server-directed cinematic","voice":"ghost-only authorized channel","vote":"living only and anonymous"},
+  "demo":{"html":"preview/index.html","logic":"runtime/seat-state.js","render":"runtime/scene.js","multiplayer":false}
+}

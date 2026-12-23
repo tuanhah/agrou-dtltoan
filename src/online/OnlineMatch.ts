@@ -1,0 +1,183 @@
+import { PhaseTimings, normalizeTimings } from '../../shared/phaseTimings.mjs';
+import type { RoleDeck } from '../../shared/roleDeck.mjs';
+import type { PublicJudgmentEvent } from '../werewolf/JudgmentRuntime';
+import { stageFor } from '../werewolf/PhaseSchedule';
+import { ActionValidationResult, WerewolfServerEngine } from '../werewolf/WerewolfServerEngine';
+import { applyCommand } from './applyCommand';
+import type { MatchCommand, MatchSnapshot } from './protocol';
+
+export interface OnlineMatchPlayer {
+  playerId: string;
+  displayName: string;
+  gender: 'male' | 'female';
+}
+
+export interface OnlineMatchHooks {
+  /** Public result of a vote, sent before the new state. */
+  judgment: (ev: PublicJudgmentEvent) => void;
+}
+
+/** Longest time to read the role card before Night 1. */
+export const REVEAL_SECONDS = 25;
+/** Time to read the result before the room returns to its lobby. */
+export const RESULT_SECONDS = 30;
+/** Time to look at the final board once everyone has voted. */
+const VOTE_GRACE_MS = 3_000;
+
+/**
+ * Runs one match of real players on the server: turn order, clock and timeouts.
+ * The rules stay in `WerewolfServerEngine`; players who are away simply do nothing.
+ */
+export class OnlineMatch {
+  public readonly engine: WerewolfServerEngine;
+  private readonly timings: PhaseTimings;
+  private readonly ids: string[];
+  private stage: MatchSnapshot['stage'] = null;
+  private stageKey = '';
+  /** The hanging scene plays: the next stage starts its clock after it. */
+  private holdUntil = 0;
+  private everyoneVotedAt: number | null = null;
+  private finished = false;
+
+  constructor(
+    matchId: string,
+    players: OnlineMatchPlayer[],
+    config: { timings?: PhaseTimings; deck?: RoleDeck | null },
+    private readonly hooks: OnlineMatchHooks,
+    now: number,
+    private readonly rng: () => number = Math.random
+  ) {
+    this.timings = normalizeTimings(config.timings);
+    this.ids = players.map((p) => p.playerId);
+    this.engine = new WerewolfServerEngine(
+      matchId,
+      { strictNightTurnOrder: true, callEveryDealtRole: true, dayVoteDurationSeconds: this.timings.vote },
+      rng
+    );
+    const deck = this.engine.createDeck(players.length, config.deck ?? undefined);
+    this.engine.startMatch(players.map((p, i) => ({ ...p, roleId: deck[i] })));
+    this.setStage('reveal', REVEAL_SECONDS, now);
+  }
+
+  public has(playerId: string): boolean {
+    return this.ids.includes(playerId);
+  }
+
+  public isAlive(playerId: string): boolean {
+    return this.has(playerId) && this.engine.getSeatGhostView(playerId).viewerStatus !== 'dead';
+  }
+
+  /** The result has been shown long enough: back to the lobby. */
+  public isFinished(): boolean {
+    return this.finished;
+  }
+
+  public snapshotFor(playerId: string, now: number): MatchSnapshot {
+    return { view: this.engine.getClientView(playerId, now), stage: this.stage };
+  }
+
+  public command(playerId: string, c: MatchCommand, now: number): ActionValidationResult {
+    if (!this.has(playerId)) return { ok: false, error: 'Bạn không ở trong ván này.' };
+    return applyCommand(this.engine, playerId, c, now);
+  }
+
+  /** Moves the match forward. Returns true when players must get a new state. */
+  public tick(now: number, isOnline: (playerId: string) => boolean): boolean {
+    if (this.finished) return false;
+    if (this.enterStage(now)) return true;
+    const timeUp = this.stage !== null && now >= this.stage.endsAtMs;
+    switch (this.engine.getPhase()) {
+      case 'ROLE_REVEAL': {
+        const waiting = this.ids.some((id) => isOnline(id) && !this.engine.getClientView(id, now).selfRoleConfirmed);
+        if (waiting && !timeUp) return false;
+        this.engine.beginNight();
+        break;
+      }
+      case 'NIGHT':
+        if (!timeUp) return false;
+        this.closeCall(now);
+        if (this.engine.advanceNightStep().readyToResolve) this.engine.resolveNight();
+        break;
+      case 'DAY_DISCUSSION':
+        if (!timeUp) return false;
+        this.engine.beginDayVote(now);
+        break;
+      case 'DAY_VOTE':
+        if (!this.isVoteOver(now)) return false;
+        this.resolveVote(now);
+        break;
+      case 'HUNTER_REVENGE':
+      case 'CHIEF_SUCCESSION': {
+        if (!timeUp) return false;
+        const { pendingHunterId, pendingChiefId } = this.engine.getClientView(this.ids[0], now);
+        if (pendingHunterId) this.engine.skipHunterShot(pendingHunterId);
+        else if (pendingChiefId) this.engine.skipChiefSuccession(pendingChiefId);
+        break;
+      }
+      case 'GAME_OVER':
+        if (!timeUp) return false;
+        this.finished = true;
+        return true;
+      default:
+        return false;
+    }
+    this.enterStage(now);
+    return true;
+  }
+
+  private setStage(id: NonNullable<MatchSnapshot['stage']>['id'], seconds: number, now: number): void {
+    this.stage = { id, seconds, endsAtMs: Math.max(now, this.holdUntil) + seconds * 1000 };
+  }
+
+  /** Starts the clock of a new part of the match, also when a player's own action caused it. */
+  private enterStage(now: number): boolean {
+    if (this.engine.isChiefElectionDue()) this.engine.beginChiefElection(this.timings.election, now);
+    const view = this.engine.getClientView(this.ids[0], now);
+    const key = [view.phase, view.nightNumber, view.dayNumber, view.nightStep].join(':');
+    if (key === this.stageKey) return false;
+    this.stageKey = key;
+    this.everyoneVotedAt = null;
+    if (view.phase === 'ROLE_REVEAL') return true;
+    const id = stageFor(view.phase, view.nightStep);
+    if (view.phase === 'GAME_OVER') this.setStage('over', RESULT_SECONDS, now);
+    else if (id) this.setStage(id, this.timings[id], now);
+    else this.stage = null;
+    return true;
+  }
+
+  /** End of a night call: whoever did not act has skipped. Cupid must link, so fate picks. */
+  private closeCall(now: number): void {
+    for (const id of this.ids) {
+      const view = this.engine.getClientView(id, now);
+      for (const action of view.availableActions) {
+        if (view.nightUsedActions.includes(action) || this.engine.skipNightAction(id, action).ok) continue;
+        if (action !== 'cupid_link') continue;
+        const alive = view.players.filter((p) => p.isAlive).map((p) => p.playerId);
+        const first = alive.splice(Math.floor(this.rng() * alive.length), 1)[0];
+        const second = alive[Math.floor(this.rng() * alive.length)];
+        this.engine.submitNightAction(id, 'cupid_link', [first, second]);
+      }
+    }
+  }
+
+  private isVoteOver(now: number): boolean {
+    if (this.engine.isDayVoteExpired(now)) {
+      this.engine.expireDayVote(now);
+      return true;
+    }
+    const board = this.engine.getPublicVoteBroadcast(now);
+    if (!board || board.totalVoted < board.eligibleVoters) {
+      this.everyoneVotedAt = null;
+      return false;
+    }
+    this.everyoneVotedAt ??= now;
+    return now - this.everyoneVotedAt >= VOTE_GRACE_MS;
+  }
+
+  private resolveVote(now: number): void {
+    const { judgmentEvent } = this.engine.resolveDayVote(now);
+    if (!judgmentEvent) return;
+    if (judgmentEvent.outcome === 'eliminated') this.holdUntil = judgmentEvent.expiresAtMs;
+    this.hooks.judgment(judgmentEvent);
+  }
+}

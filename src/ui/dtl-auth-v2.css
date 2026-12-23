@@ -1,0 +1,810 @@
+/* ============================================================================
+   DTL AUTH RESPONSIVE V2 — Shared Login & Register UI
+   Matches preview/login-desktop.png, preview/register-desktop.png & preview/mobile.png
+   ============================================================================ */
+
+.dtl-auth-screen {
+  color-scheme: dark;
+  --dtl-auth-cream: #ffecd0;
+  --dtl-auth-gold: #f5d397;
+  --dtl-auth-muted: #b2c6b8;
+  --dtl-auth-form-width: clamp(480px, 35.4vw, 760px);
+  --dtl-auth-panel-pad: clamp(38px, 3.1vw, 62px);
+  --dtl-auth-frame-edge: 48px;
+  --dtl-auth-heading-size: clamp(30px, 2.6vw, 49px);
+
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+  color: var(--dtl-auth-cream);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.dtl-auth-screen [hidden] {
+  display: none !important;
+}
+
+/* Fixed full-bleed DTL night village + Male & Female characters art */
+.dtl-auth-scene-art {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: #102923 url('/assets/dtl-title-v3/splash.webp') center center / cover no-repeat;
+  pointer-events: none;
+}
+
+/* Directional readability veil on the left; keeps both DTL characters bright on the right */
+.dtl-auth-screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(90deg, #081a15a8 0%, #0b221b40 47%, #07171200 67%);
+  pointer-events: none;
+}
+
+/* Top-left Back Control (uses real project router) */
+.dtl-auth-top-nav {
+  position: absolute;
+  top: max(22px, env(safe-area-inset-top));
+  left: max(25px, env(safe-area-inset-left));
+  z-index: 3;
+}
+
+.dtl-auth-back-btn {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 2px 10px 2px 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #ffe1a3;
+  font-weight: 700;
+  font-size: 17px;
+  text-shadow: 0 1px 4px #000;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.14s ease;
+}
+
+.dtl-auth-back-btn img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.dtl-auth-back-btn:not(:disabled):hover {
+  filter: brightness(1.17);
+  transform: translateX(-2px);
+}
+
+.dtl-auth-back-btn:not(:disabled):active {
+  transform: translateY(1px);
+  filter: brightness(0.94);
+}
+
+.dtl-auth-back-btn:focus-visible,
+.dtl-auth-tabs button:focus-visible,
+.dtl-auth-eye:focus-visible,
+.dtl-auth-primary:focus-visible {
+  outline: 3px solid #ffdf93;
+  outline-offset: 4px;
+}
+
+/* 2-zone Desktop Landscape Layout: 53% left (centered panel) / 47% right (two DTL characters) */
+.dtl-auth-grid {
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 53%) minmax(0, 47%);
+  align-items: center;
+  justify-items: center;
+  padding: clamp(76px, 8vh, 96px)
+    max(16px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+/* Wooden Frame Panel — 9-slice border-image preserves exact corner brass plates */
+.dtl-auth-panel {
+  width: min(var(--dtl-auth-form-width), 100%);
+  max-width: 100%;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(27px, 3.4vh, 43px) var(--dtl-auth-panel-pad) clamp(25px, 3.2vh, 39px);
+  border-radius: 20px;
+  box-shadow: 0 26px 52px #0008;
+  z-index: 0;
+}
+
+.dtl-auth-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border: var(--dtl-auth-frame-edge) solid transparent;
+  border-image: url('/assets/dtl-title-v3/donate-frame.png') 130 fill / var(--dtl-auth-frame-edge) / 0 stretch;
+}
+
+/* DTL Wooden Crest Logo */
+.dtl-auth-logo {
+  width: clamp(180px, 13vw, 245px);
+  margin: 0 auto 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 3px 5px #0007);
+}
+
+.dtl-auth-logo-crest {
+  width: 78%;
+  height: auto;
+  display: block;
+  margin-bottom: -4%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dtl-auth-logo-plaque {
+  width: 100%;
+  min-height: 50px;
+  aspect-ratio: 837 / 189;
+  display: grid;
+  place-items: center;
+  background: url('/assets/dtl-title-v3/button-wood.png') center / 100% 100% no-repeat;
+  font: 700 clamp(36px, 3.5vw, 62px) / 1 'DTL Title', Georgia, serif;
+  color: #ffdd88;
+  text-shadow: 0 3px 0 #6d3914, 0 5px 5px #1f1007;
+}
+
+/* Heading */
+.dtl-auth-panel h1 {
+  font: 700 var(--dtl-auth-heading-size) / 1.12 'DTL Title', Georgia, serif;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.3px;
+  margin: 12px 0 22px;
+  color: #ffdfaa;
+  text-shadow: 0 2px 3px #1f1108;
+}
+
+/* Login / Register Mode Tabs */
+.dtl-auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 0 22px;
+  background: #1b3229;
+  border: 1px solid #ac905e;
+  border-radius: 10px;
+  padding: 5px;
+  min-height: 58px;
+}
+
+.dtl-auth-tabs button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: #d2cbb1;
+  font-weight: 700;
+  font-size: clamp(17px, 1.16vw, 22px);
+  min-height: 46px;
+  padding: 6px 10px;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.dtl-auth-tabs button[aria-pressed='true'] {
+  color: #ffe3aa;
+  background: linear-gradient(180deg, #526f42, #304d35);
+  border-color: #d0b77b;
+  box-shadow: inset 0 1px 3px #ffffff16, 0 2px 5px #15251b80;
+}
+
+.dtl-auth-tabs button:not([aria-pressed='true']):hover {
+  color: #ffebc3;
+  background: rgba(255, 232, 177, 0.06);
+}
+
+/* Form & Inputs */
+.dtl-pw-label { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+#dtl-forgot {
+  border: 0; background: transparent; color: var(--dtl-auth-gold); cursor: pointer;
+  padding: 4px 0; font: 600 14px system-ui; text-decoration: underline; text-underline-offset: 3px;
+}
+#dtl-forgot:hover { color: #fff3d3; }
+#dtl-recovery small { color: #e6dac1; line-height: 1.35; }
+#dtl-recovery-code { font: 15px monospace; }
+#dtl-auth-panel.is-recovering h1 { font-size: clamp(18px, 5.4vw, 28px); }
+#dtl-auth-panel.is-recovering .dtl-auth-primary { font-size: clamp(16px, 5.1vw, 23px); }
+#dtl-auth-panel.is-recovering .dtl-auth-tabs { display: none; }
+#dtl-auth-panel.is-recovering .dtl-auth-form { margin-top: 14px; }
+.dtl-auth-feedback.success { background: #173928; color: #d5f4c7; border-color: #8aa46b; }
+.dtl-auth-form {
+  display: grid;
+  gap: clamp(14px, 1.65vh, 20px);
+  margin: 0;
+}
+
+.dtl-auth-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dtl-auth-field label {
+  font-size: clamp(16px, 1.15vw, 22px);
+  font-weight: 650;
+  color: #f6d9a5;
+  line-height: 1.25;
+}
+
+.dtl-auth-field input {
+  color-scheme: dark;
+  background-color: #1a352a;
+  border: 1.5px solid #a3905c;
+  border-radius: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(51px, 5.9vh, 64px);
+  padding: 12px 17px;
+  color: #f4ecdb;
+  font-size: clamp(16px, 1.13vw, 21px);
+  font-weight: 500;
+  outline: 0;
+  line-height: 1.35;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dtl-auth-field input::placeholder {
+  color: #9eb6a6;
+  opacity: 1;
+}
+
+.dtl-auth-field input:focus {
+  border-color: #ffdb8e;
+  box-shadow: 0 0 0 3px #e6bb6d45;
+  outline: none;
+}
+
+.dtl-auth-field input[aria-invalid='true'] {
+  border-color: #f2a795;
+  box-shadow: 0 0 0 2px #d76c5340;
+}
+
+/* Autofill override: prevents Chrome/Edge/Safari from turning moss-green inputs bright white */
+.dtl-auth-field input:autofill {
+  background-color: #1a352a !important;
+  color: #f4ecdb !important;
+  box-shadow: 0 0 0 1000px #1a352a inset !important;
+}
+
+.dtl-auth-field input:-webkit-autofill,
+.dtl-auth-field input:-webkit-autofill:hover,
+.dtl-auth-field input:-webkit-autofill:focus,
+.dtl-auth-field input:-webkit-autofill:active {
+  -webkit-text-fill-color: #f4ecdb !important;
+  -webkit-box-shadow: 0 0 0 1000px #1a352a inset !important;
+  box-shadow: 0 0 0 1000px #1a352a inset !important;
+  caret-color: #f4ecdb;
+  border-color: #a3905c;
+  transition: background-color 99999s ease-in-out 0s;
+}
+
+.dtl-auth-field input:-webkit-autofill:focus {
+  border-color: #ffdc8e;
+  -webkit-box-shadow: 0 0 0 1000px #1a352a inset, 0 0 0 3px #e6bb6d45 !important;
+  box-shadow: 0 0 0 1000px #1a352a inset, 0 0 0 3px #e6bb6d45 !important;
+}
+
+/* Password + Eye Icon Row */
+.dtl-auth-secret-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 53px;
+  gap: 9px;
+  align-items: stretch;
+}
+
+.dtl-auth-eye {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+
+.dtl-auth-eye img {
+  width: 100%;
+  max-width: 49px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dtl-auth-eye:not(:disabled):hover {
+  filter: brightness(1.16);
+}
+
+.dtl-auth-eye:not(:disabled):active {
+  transform: translateY(1px);
+  filter: brightness(0.92);
+}
+
+/* Primary Full-Width Golden Wooden CTA Button */
+.dtl-auth-primary {
+  min-height: clamp(66px, 7.5vh, 83px);
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  background: url('/assets/dtl-title-v3/button-gold.png') center / 100% 100% no-repeat;
+  color: #fff0cc;
+  filter: drop-shadow(0 4px 3px #0008);
+  font: 700 clamp(25px, 2vw, 37px) / 1.1 'DTL Title', Georgia, serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 1px #593615;
+  padding: 10px 18px;
+  margin-top: 6px;
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.12s ease, opacity 0.12s ease;
+}
+
+.dtl-auth-primary:not(:disabled):hover {
+  filter: brightness(1.1) drop-shadow(0 5px 4px #0008);
+  transform: translateY(-1px);
+}
+
+.dtl-auth-primary:not(:disabled):active {
+  transform: translateY(2px);
+  filter: brightness(0.94) drop-shadow(0 2px 2px #0008);
+}
+
+.dtl-auth-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+}
+
+/* Validation / Server Error Feedback */
+.dtl-auth-feedback {
+  padding: 10px 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+  border: 1px solid #bf8270;
+  border-radius: 8px;
+  color: #ffd0bb;
+  background: #4c2c20;
+}
+
+/* ============================================================================
+   RESPONSIVE BREAKPOINTS (Desktop Compact, 4-Field Tall Desktop, Ultrawide,
+   Tablet/Portrait <= 1000px or <= 5/4, Mobile <= 520px & 320px, Landscape Phone)
+   ============================================================================ */
+
+/* Laptop / Medium-Height Desktop (e.g. 1440x900, 1366x768) */
+@media (max-height: 950px) and (min-width: 1001px) {
+  .dtl-auth-screen {
+    --dtl-auth-heading-size: clamp(30px, 2.4vw, 43px);
+    --dtl-auth-panel-pad: clamp(38px, 3vw, 52px);
+  }
+  .dtl-auth-grid {
+    padding-top: 72px;
+    padding-bottom: 22px;
+  }
+  .dtl-auth-panel {
+    padding-top: 34px;
+    padding-bottom: 35px;
+  }
+  .dtl-auth-logo {
+    width: clamp(145px, 12vw, 205px);
+    margin-bottom: 3px;
+  }
+  .dtl-auth-logo-plaque {
+    min-height: 39px;
+    font-size: clamp(35px, 3vw, 52px);
+  }
+  .dtl-auth-panel h1 {
+    margin: 8px 0 17px;
+  }
+  .dtl-auth-tabs {
+    margin-bottom: 17px;
+    min-height: 49px;
+    padding: 4px;
+  }
+  .dtl-auth-tabs button {
+    min-height: 44px;
+  }
+  .dtl-auth-field {
+    gap: 5px;
+  }
+  .dtl-auth-field input {
+    min-height: 48px;
+    padding: 9px 14px;
+  }
+  .dtl-auth-secret-row {
+    grid-template-columns: minmax(0, 1fr) 45px;
+  }
+  .dtl-auth-eye img {
+    max-width: 44px;
+  }
+  .dtl-auth-form {
+    gap: 12px;
+  }
+  .dtl-auth-primary {
+    min-height: 64px;
+    margin-top: 3px;
+  }
+}
+
+/* Short Desktop / 1366x768 & 1280x720 (keeps full 4-field Register cleanly inside viewport) */
+@media (max-height: 780px) and (min-width: 1001px) {
+  .dtl-auth-grid {
+    padding-top: 56px;
+    padding-bottom: 14px;
+  }
+  .dtl-auth-panel {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  .dtl-auth-logo {
+    width: 146px;
+  }
+  .dtl-auth-logo-plaque {
+    font-size: 36px;
+    min-height: 36px;
+  }
+  .dtl-auth-tabs {
+    margin-bottom: 12px;
+    min-height: 45px;
+  }
+  .dtl-auth-tabs button {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .dtl-auth-field label {
+    font-size: 16px;
+  }
+  .dtl-auth-field input {
+    min-height: 43px;
+    font-size: 16px;
+    padding: 8px 12px;
+  }
+  .dtl-auth-field {
+    gap: 4px;
+  }
+  .dtl-auth-panel h1 {
+    font-size: 30px;
+    margin: 6px 0 12px;
+  }
+  .dtl-auth-form {
+    gap: 9px;
+  }
+  .dtl-auth-primary {
+    min-height: 58px;
+    font-size: 26px;
+  }
+  .dtl-auth-back-btn {
+    font-size: 14.5px;
+  }
+  .dtl-auth-back-btn img {
+    width: 38px;
+    height: 38px;
+  }
+  .dtl-auth-top-nav {
+    top: 12px;
+    left: 18px;
+  }
+}
+
+/* Tall Desktop 4-Field Register Balance (1920x1080, 2560x1440, 3440x1440) */
+@media (min-width: 1001px) and (min-aspect-ratio: 5/4) and (min-height: 951px) {
+  .dtl-auth-panel[data-mode='register'] {
+    padding-block: 44px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-logo {
+    width: 190px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-logo-plaque {
+    font-size: 48px;
+    min-height: 45px;
+  }
+  .dtl-auth-panel[data-mode='register'] h1 {
+    font-size: 42px;
+    margin: 9px 0 17px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-tabs {
+    min-height: 54px;
+    margin-bottom: 16px;
+    padding: 4px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-tabs button {
+    min-height: 44px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-form {
+    gap: 13px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-field {
+    gap: 6px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-field label {
+    font-size: 19px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-field input {
+    min-height: 54px;
+    padding: 10px 16px;
+    font-size: 19px;
+  }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-primary {
+    min-height: 72px;
+  }
+}
+
+/* Ultrawide Monitors (e.g. 3440x1440, 21:9+): keep both DTL characters anchored cleanly on the right
+   with a feathered forest-mist blend across the left edge of the 16:9 splash artwork */
+@media (min-aspect-ratio: 21/9) and (min-width: 1001px) {
+  .dtl-auth-scene-art {
+    background-color: #0b1f1a;
+    background-size: auto 100%;
+    background-position: right center;
+  }
+  .dtl-auth-screen::before {
+    background: linear-gradient(
+      90deg,
+      #0b1f1a 0%,
+      #0b1f1a calc(100% - 177.78vh),
+      #0b1f1af0 calc(100% - 166vh),
+      #0b1f1a88 calc(100% - 140vh),
+      transparent calc(100% - 108vh)
+    );
+  }
+}
+
+/* Tablet, Portrait & Narrow Viewports (<= 1000px or aspect ratio <= 5:4, e.g. 1024x768, 768x1024, 390x844, 320x568) */
+@media (max-width: 1000px), (max-aspect-ratio: 5/4) {
+  .dtl-auth-screen {
+    --dtl-auth-form-width: min(600px, 100%);
+    --dtl-auth-panel-pad: clamp(23px, 5vw, 45px);
+    --dtl-auth-frame-edge: 42px;
+    --dtl-auth-heading-size: clamp(28px, 5vw, 39px);
+  }
+  .dtl-auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 82px
+      max(18px, env(safe-area-inset-right))
+      max(22px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+  }
+  .dtl-auth-screen::before {
+    background: rgba(6, 19, 19, 0.53);
+  }
+  .dtl-auth-scene-art {
+    background-position: 64% center;
+  }
+  .dtl-auth-top-nav {
+    top: max(13px, env(safe-area-inset-top));
+    left: max(17px, env(safe-area-inset-left));
+  }
+  .dtl-auth-back-btn img {
+    width: 43px;
+    height: 43px;
+  }
+  .dtl-auth-panel {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  .dtl-auth-logo {
+    width: 170px;
+  }
+  .dtl-auth-logo-plaque {
+    font-size: 43px;
+    min-height: 42px;
+  }
+  .dtl-auth-panel h1 {
+    margin: 9px 0 18px;
+  }
+  .dtl-auth-tabs {
+    min-height: 50px;
+    margin-bottom: 17px;
+  }
+  .dtl-auth-tabs button {
+    min-height: 44px;
+    font-size: 16.5px;
+  }
+  .dtl-auth-field {
+    gap: 6px;
+  }
+  .dtl-auth-field label {
+    font-size: 16px;
+  }
+  .dtl-auth-field input {
+    min-height: 51px;
+    font-size: 16px;
+  }
+  .dtl-auth-form {
+    gap: 14px;
+  }
+  .dtl-auth-primary {
+    min-height: 67px;
+    font-size: 28px;
+  }
+}
+
+/* Phones (<= 520px, e.g. 390x844) */
+@media (max-width: 520px) {
+  .dtl-auth-screen {
+    --dtl-auth-panel-pad: 34px;
+    --dtl-auth-frame-edge: 32px;
+  }
+  .dtl-auth-grid {
+    padding-top: 70px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .dtl-auth-panel {
+    padding-top: 32px;
+    padding-bottom: 34px;
+  }
+  .dtl-auth-logo {
+    width: 147px;
+  }
+  .dtl-auth-logo-plaque {
+    font-size: 38px;
+    min-height: 38px;
+  }
+  .dtl-auth-tabs {
+    min-height: 47px;
+    margin-bottom: 15px;
+  }
+  .dtl-auth-tabs button {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .dtl-auth-field input {
+    min-height: 49px;
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+  .dtl-auth-secret-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+  .dtl-auth-eye img {
+    max-width: 43px;
+  }
+  .dtl-auth-primary {
+    min-height: 61px;
+    margin-top: 3px;
+    font-size: 27px;
+  }
+  .dtl-auth-form {
+    gap: 12px;
+  }
+}
+
+/* Smallest Phones (<= 360px, e.g. 320x568 iPhone SE) — zero horizontal overflow, clean corners */
+@media (max-width: 360px) {
+  .dtl-auth-screen {
+    --dtl-auth-panel-pad: 26px;
+    --dtl-auth-frame-edge: 24px;
+    --dtl-auth-heading-size: 25px;
+  }
+  .dtl-auth-grid {
+    padding-top: 64px;
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  .dtl-auth-panel {
+    padding-top: 26px;
+    padding-bottom: 26px;
+  }
+  .dtl-auth-logo {
+    width: 132px;
+  }
+  .dtl-auth-logo-plaque {
+    font-size: 34px;
+    min-height: 34px;
+  }
+  .dtl-auth-tabs button {
+    font-size: 15px;
+    padding: 4px 6px;
+  }
+  .dtl-auth-primary {
+    min-height: 56px;
+    font-size: 23px;
+  }
+}
+
+/* Mobile Landscape (e.g. 844x390) & Short Windows — natural vertical scroll, >= 16px inputs & 44px tap targets */
+@media (max-height: 520px) and (orientation: landscape) {
+  .dtl-auth-screen {
+    --dtl-auth-form-width: min(500px, 100%);
+    --dtl-auth-panel-pad: 32px;
+    --dtl-auth-frame-edge: 30px;
+    --dtl-auth-heading-size: 24px;
+  }
+  .dtl-auth-top-nav {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+  }
+  .dtl-auth-back-btn {
+    font-size: 14px;
+  }
+  .dtl-auth-back-btn img {
+    width: 36px;
+    height: 36px;
+  }
+  .dtl-auth-grid {
+    align-items: flex-start;
+    padding-top: 56px;
+    padding-bottom: 20px;
+  }
+  .dtl-auth-panel {
+    padding-top: 26px;
+    padding-bottom: 26px;
+  }
+  .dtl-auth-logo {
+    width: 132px;
+    margin-bottom: 2px;
+  }
+  .dtl-auth-logo-plaque {
+    font-size: 32px;
+    min-height: 34px;
+  }
+  .dtl-auth-panel h1 {
+    margin: 6px 0 12px;
+  }
+  .dtl-auth-tabs {
+    min-height: 46px;
+    margin-bottom: 12px;
+  }
+  .dtl-auth-tabs button {
+    min-height: 44px;
+    font-size: 15.5px;
+  }
+  .dtl-auth-form {
+    gap: 10px;
+  }
+  .dtl-auth-field {
+    gap: 4px;
+  }
+  .dtl-auth-field label {
+    font-size: 15px;
+  }
+  .dtl-auth-field input {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 8px 12px;
+  }
+  .dtl-auth-primary {
+    min-height: 54px;
+    font-size: 23px;
+    margin-top: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dtl-auth-screen * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html.dtl-reduced-motion .dtl-auth-screen * {
+  transition: none !important;
+  animation: none !important;
+}

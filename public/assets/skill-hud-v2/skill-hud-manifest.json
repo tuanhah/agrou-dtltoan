@@ -1,0 +1,10 @@
+{
+ "version":"2.0-preview",
+ "design":{"desktopWidthPx":340,"compactWidthPx":310,"mobileBreakpointPx":700,"primaryMinHeightPx":44,"frameNineSlicePx":105,"frameBorderPx":20},
+ "palette":{"wood":"#392113","gold":"#E9C584","ready":"#CDEAB5","locked":"#C2B09B","pending":"#F1D491","holding":"#C2F2E7"},
+ "assets":{"frame":"assets/ui/vote_board_wood.png","panelReference":"assets/ui/skill_panel_wood.png","newIcons":["assets/icons/peek_eye.png","assets/icons/white_wolf.png","assets/icons/magic_flute.png","assets/icons/elder_staff.png"],"existingIcons":"assets/icons/","sourceAtlas":"assets/source/new_skill_icons.png"},
+ "states":["locked","ready","pending","done","holding"],
+ "actionModes":["target","hold","passive"],
+ "privacy":{"journal":"owner only","selection":"local only","vote":"anonymous aggregate only","eligibility":"server-authorized"},
+ "demo":{"html":"preview/index.html","runtime":"runtime/model.js","scene":"runtime/scene.js","serverConnected":false,"timer":"static illustration","roles":14}
+}

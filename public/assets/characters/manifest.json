@@ -1,0 +1,389 @@
+{
+  "canvasWidth": 256,
+  "canvasHeight": 256,
+  "anchor": {
+    "x": 128,
+    "y": 242
+  },
+  "targetHeight": 216,
+  "characters": {
+    "male": {
+      "hasFourViews": true,
+      "portrait": "/assets/characters/male/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front",
+        "side",
+        "back_side",
+        "back"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 100,
+          "shoulderY": 102,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        },
+        "side": {
+          "chinY": 100,
+          "shoulderY": 102,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        },
+        "back_side": {
+          "chinY": 100,
+          "shoulderY": 102,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        },
+        "back": {
+          "chinY": 100,
+          "shoulderY": 102,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "female": {
+      "hasFourViews": true,
+      "portrait": "/assets/characters/female/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front",
+        "side",
+        "back_side",
+        "back"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 102,
+          "shoulderY": 104,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        },
+        "side": {
+          "chinY": 102,
+          "shoulderY": 104,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        },
+        "back_side": {
+          "chinY": 102,
+          "shoulderY": 104,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        },
+        "back": {
+          "chinY": 102,
+          "shoulderY": 104,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "blaze": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/blaze/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 117,
+          "shoulderY": 118,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "streamer": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/streamer/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 112,
+          "shoulderY": 114,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "nerdy": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/nerdy/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 110,
+          "shoulderY": 112,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "frost": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/frost/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 110,
+          "shoulderY": 112,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "yuna": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/yuna/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 112,
+          "shoulderY": 114,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "wony": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/wony/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 115,
+          "shoulderY": 116,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "nova": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/nova/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 112,
+          "shoulderY": 114,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "cr7": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/cr7/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 115,
+          "shoulderY": 116,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "m10": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/m10/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 117,
+          "shoulderY": 118,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    },
+    "neymar": {
+      "hasFourViews": false,
+      "portrait": "/assets/characters/neymar/portrait.png",
+      "views": [
+        "south",
+        "south-east",
+        "east",
+        "north-east",
+        "north",
+        "north-west",
+        "west",
+        "south-west"
+      ],
+      "rigViews": [
+        "front"
+      ],
+      "rigMetrics": {
+        "front": {
+          "chinY": 117,
+          "shoulderY": 118,
+          "waistY": 172,
+          "kneeY": 206,
+          "ankleY": 224,
+          "centerX": 128
+        }
+      }
+    }
+  }
+}

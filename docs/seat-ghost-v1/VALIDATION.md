@@ -1,0 +1,5 @@
+- Node model tests passed: all 12 slots, living movement rejected, server-final event gating, duplicate event id/revision ignored, simultaneous 2-player death, transition completion, persistent seat assignment, normalized ghost motion, bounded coordinates, viewer permission model, ghost channel eligibility and alpha grave dimensions.
+- JS syntax checks passed for runtime and browser scripts.
+- Both Canvas renders inspected: dead viewer sees blue spirits, 10 seated living avatars and 2 named graves; living viewer sees graves but no spirits.
+- Demo browser event handlers are provided but not browser-tested here. No real multiplayer/voice backend. User must test integration in actual project.
+- Spirit sprites use east/west mirroring with vertical flight retaining previous facing. Day base is assembled without baked seats; night option applies a color tint.

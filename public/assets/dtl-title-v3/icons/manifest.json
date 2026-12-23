@@ -1,0 +1,98 @@
+{
+  "back": {
+    "file": "back.png",
+    "label": "Quay lại",
+    "width": 160,
+    "height": 160
+  },
+  "forward": {
+    "file": "forward.png",
+    "label": "Đi tiếp",
+    "width": 160,
+    "height": 160
+  },
+  "close": {
+    "file": "close.png",
+    "label": "Đóng",
+    "width": 160,
+    "height": 160
+  },
+  "plus": {
+    "file": "plus.png",
+    "label": "Thêm xu",
+    "width": 160,
+    "height": 160
+  },
+  "minus": {
+    "file": "minus.png",
+    "label": "Thu nhỏ",
+    "width": 160,
+    "height": 160
+  },
+  "check": {
+    "file": "check.png",
+    "label": "Xác nhận",
+    "width": 160,
+    "height": 160
+  },
+  "settings": {
+    "file": "settings.png",
+    "label": "Cài đặt",
+    "width": 160,
+    "height": 160
+  },
+  "copy": {
+    "file": "copy.png",
+    "label": "Sao chép",
+    "width": 160,
+    "height": 160
+  },
+  "eye": {
+    "file": "eye.png",
+    "label": "Hiện mật khẩu",
+    "width": 160,
+    "height": 160
+  },
+  "eye_off": {
+    "file": "eye_off.png",
+    "label": "Ẩn mật khẩu",
+    "width": 160,
+    "height": 160
+  },
+  "home": {
+    "file": "home.png",
+    "label": "Trang đầu",
+    "width": 160,
+    "height": 160
+  },
+  "refresh": {
+    "file": "refresh.png",
+    "label": "Làm mới",
+    "width": 160,
+    "height": 160
+  },
+  "search": {
+    "file": "search.png",
+    "label": "Tìm kiếm",
+    "width": 160,
+    "height": 160
+  },
+  "logout": {
+    "file": "logout.png",
+    "label": "Đăng xuất",
+    "width": 160,
+    "height": 160
+  },
+  "info": {
+    "file": "info.png",
+    "label": "Thông tin",
+    "width": 160,
+    "height": 160
+  },
+  "menu": {
+    "file": "menu.png",
+    "label": "Menu",
+    "width": 160,
+    "height": 160
+  }
+}

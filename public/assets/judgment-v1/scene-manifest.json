@@ -1,0 +1,15 @@
+{
+  "version":"1.0.0",
+  "game":"AGROU",
+  "scene":"public_judgment",
+  "durationMs":8800,
+  "phaseSource":"server-confirmed public elimination only",
+  "stage":"assets/props/judgment_gallows.png",
+  "stageAnchor":{"x":0.5,"y":0.98},
+  "walkAnchor":{"x":192,"y":352},
+  "character":{"male":{"worried":"assets/characters/male_worried.png","ghost":"assets/characters/male_ghost.png"},"female":{"worried":"assets/characters/female_worried.png","ghost":"assets/characters/female_ghost.png"}},
+  "timeline":[{"id":"verdict","startMs":0,"endMs":1100,"sound":"assets/sfx/judgment_bell.wav"},{"id":"approach","startMs":1100,"endMs":2800,"sound":"assets/sfx/footsteps_soft.wav"},{"id":"spotlight","startMs":2800,"endMs":4300},{"id":"symbolic_transition","startMs":4300,"endMs":5150,"sound":"assets/sfx/judgment_hush.wav"},{"id":"spirit","startMs":5150,"endMs":7400,"sound":"assets/sfx/spirit_depart.wav"},{"id":"result","startMs":7400,"endMs":8800}],
+  "visibility":{"public":"confirmed public player name and outcome only","neverReveal":"voter identity, secret role, private resolution"},
+  "reducedMotion":"static judgment and gentle fade, no camera motion",
+  "notes":"Illustrative art and cinematic timeline only, no real-life mechanics. Existing server rules control outcome and actual phase duration."
+}
