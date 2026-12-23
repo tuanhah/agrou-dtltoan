@@ -190,7 +190,7 @@ export class VotingWorldOverlay {
         vis.badgeText.setText(String(count));
         vis.badgeContainer.setVisible(true);
         vis.badgeBg.setTint(leading ? 0xfff3b0 : 0xffffff);
-        vis.badgeContainer.setScale(leading ? 1.12 : 1.0);
+        vis.badgeContainer.setScale((leading ? 1.12 : 1.0) * Math.min(1.7, ch.getLabelScale()));
       } else {
         vis.badgeContainer.setVisible(false);
       }
@@ -251,7 +251,8 @@ export class VotingWorldOverlay {
         .setTint(vis.leading ? 0xfff0a6 : 0xfcd34d);
 
       const badgeY = ch.y + ch.getOverheadBaseRelY() - 11;
-      vis.badgeContainer.setPosition(ch.x + 42, badgeY);
+      const labelScale = ch.getLabelScale();
+      vis.badgeContainer.setPosition(ch.x + 42 * labelScale, badgeY - 11 * (labelScale - 1));
       vis.hitZone.setPosition(ch.x, ch.y - 62);
     }
   }

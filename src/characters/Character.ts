@@ -129,6 +129,9 @@ export class Character extends Phaser.GameObjects.Container {
   private turnRemaining = 0;
   private debugGfx: Phaser.GameObjects.Graphics;
   private voiceGroundGfx: Phaser.GameObjects.Graphics;
+  /** How much larger than usual names are drawn; above 1 only on phones. */
+  public static labelScale = 1;
+  private nameplateWidth = 36;
   private overheadUI: Phaser.GameObjects.Container;
   private isPublicMayor = false;
   private puppetCrownImage?: Phaser.GameObjects.Image;
@@ -445,6 +448,11 @@ export class Character extends Phaser.GameObjects.Container {
     return this.voiceVisualActive;
   }
 
+  /** Long names grow less, so that neighbours at the fire do not cover each other. */
+  public getLabelScale(): number {
+    return Math.max(1, Math.min(Character.labelScale, 185 / this.nameplateWidth));
+  }
+
   private redrawNameplateAndVoice(timeMs: number): void {
     if (!this.nameplateBg || !this.waveBarsGfx || !this.voiceGroundGfx) return;
 
@@ -459,6 +467,7 @@ export class Character extends Phaser.GameObjects.Container {
     const pillH = 22;
     const contentW = badgeBlockW + Math.ceil(this.nameLabel.width) + waveBlockW;
     const pillW = Math.max(36, contentW + padX * 2);
+    this.nameplateWidth = pillW;
     const pillX = -pillW * 0.5;
     const pillY = -pillH;
     const centerY = pillY + pillH * 0.5;
@@ -1001,6 +1010,7 @@ export class Character extends Phaser.GameObjects.Container {
         (this.useSpriteV3 && this.v3Body.getVisualTopRelY() !== null ? 0 : effectiveLiftPx) +
         (this.useSpriteV3 ? 0 : pose.rootY * this.baseScale * 0.35)
     );
+    this.overheadUI.setScale(this.getLabelScale());
     if (this.voiceVisualActive && !this.voiceReducedMotion) {
       this.redrawNameplateAndVoice(this.scene.time.now);
     }

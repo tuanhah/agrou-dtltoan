@@ -1385,8 +1385,8 @@ html.dtl-portrait-blocked .dtl-rotate-overlay {
   display: flex !important;
 }
 
-/* Compact account actions remain usable in portrait. Gameplay retains its landscape guard. */
-html:has(#dtl-title-root .dtl-lobby) .dtl-rotate-overlay,
+/* Title, sign-in and lobby work upright too. Gameplay retains its landscape guard. */
+html:has(#dtl-title-root :is(.dtl-welcome, .dtl-lobby)) .dtl-rotate-overlay,
 html.dtl-route-auth .dtl-rotate-overlay {
   display: none !important;
 }

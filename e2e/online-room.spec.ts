@@ -23,18 +23,23 @@ async function checkLayout(page: Page): Promise<string[]> {
     for (const { sel, box } of boxes) {
       const r = box!.r;
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`${sel} leaves the window`);
-      if (box!.el.scrollWidth > box!.el.clientWidth + 1) out.push(`${sel} content wider than the panel`);
+      // Phones show the map a little larger than its slot; the slot cuts the trees at the edges
+      if (sel !== '.gh-viewport' && box!.el.scrollWidth > box!.el.clientWidth + 1) out.push(`${sel} content wider than the panel`);
     }
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const [a, b] = [boxes[i].box!.r, boxes[j].box!.r];
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) out.push(`${boxes[i].sel} overlaps ${boxes[j].sel}`);
     }
     // Dock parts stay in their own column and inside the dock
-    const dock = shown('.gh-dock')!.r;
+    // Phones held sideways have no dock: its parts stand in two columns beside the map, inside the window
+    const dock = shown('.gh-dock')?.r ?? new DOMRect(0, 0, innerWidth, innerHeight);
+    const map = shown('.gh-viewport')!.r;
     for (const el of document.querySelectorAll<HTMLElement>('.gh-dock button, .gh-dock select, .gh-dock small, .gh-dock b, .gh-header button, .gh-header b, .gh-header h1')) {
       const r = el.getBoundingClientRect();
       if (!r.width || el.closest('.gh-emote-box, .shv2-journal')) continue;
-      const slot = (el.closest('.gh-dock > div, .gh-header > div') as HTMLElement).getBoundingClientRect();
+      const part = el.closest('.gh-dock > div, .gh-header > div') as HTMLElement;
+      const slot = part.getBoundingClientRect();
+      if (!part.matches('.gh-emotes') && Math.min(slot.right, map.right) - Math.max(slot.left, map.left) > 1 && Math.min(slot.bottom, map.bottom) - Math.max(slot.top, map.top) > 1) out.push(`${part.className} covers the map`);
       if (r.left < slot.left - 2 || r.right > slot.right + 2) out.push(`${el.id || el.className || el.textContent} leaves its slot`);
       if (el.closest('.gh-dock') && (r.top < dock.top - 1 || r.bottom > dock.bottom + 1)) out.push(`${el.id || el.className || el.textContent} leaves the dock`);
     }

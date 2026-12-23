@@ -420,6 +420,9 @@ export class CharacterPlayground extends Phaser.Scene {
     const zoom = Math.min(this.scale.width / this.worldWidth, this.scale.height / this.worldHeight);
     cam.setZoom(Math.max(0.1, zoom));
     cam.centerOn(this.worldWidth / 2, this.worldHeight / 2);
+    // On a phone the whole village is some 450px wide: names grow against the zoom to stay readable
+    const pageZoom = zoom * this.scale.zoom;
+    Character.labelScale = pageZoom < 0.42 ? Math.min(2.3, 0.62 / pageZoom) : 1;
   }
 
   public setTelemetryListener(cb: (t: PlaygroundTelemetry) => void): void {

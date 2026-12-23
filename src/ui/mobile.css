@@ -1,0 +1,313 @@
+/* Phones only, loaded after every other stylesheet. Upright: up to 560px wide. Sideways: up to 520px high.
+   Safari with its bars open leaves about 300px of height, and the notch takes 59px on both sides. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:root {
+  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+}
+@media (hover: none) and (pointer: coarse) {
+  html { overscroll-behavior: none; }
+  button, a, select, input, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .gh { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .gh input { -webkit-user-select: text; user-select: text; }
+  .dtl-set-keys { display: none; }
+}
+
+/* ===== Both ways up ===== */
+@media (max-width: 560px), (max-height: 520px) {
+  /* Below 16px Safari zooms the page in when a field is touched, and leaves it so */
+  :is(.dtl-wood-dialog, .rs-dialog, .vp, .jr, .gh, .bot-dialog, .pm) :is(select, textarea, input:not([type='range'], [type='checkbox'], [type='radio'])) { font-size: 16px !important; }
+
+  /* The frame gets its own room, so nothing is written over the wood */
+  .dtl-wood-modal-backdrop { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: max(6px, var(--st)) max(6px, var(--sr)) max(6px, var(--sb)) max(6px, var(--sl)); }
+  .dtl-wood-dialog, .dtl-wood-dialog.compact, .dtl-wood-dialog.dtl-voucher {
+    width: 100%; max-width: 760px; max-height: 100%; padding: 8px 10px 10px; border: 20px solid #80502c; border-width: 20px;
+    border-image: url('/assets/dtl-title-v3/donate-frame.png') 100 fill / 22px / 0 stretch; overscroll-behavior: contain;
+  }
+  .dtl-wood-dialog.compact, .dtl-wood-dialog.dtl-voucher { max-width: 480px; }
+  .dtl-dialog-title, .k-modal .dtl-dialog-title, .dtl-voucher .dtl-dialog-title { width: calc(100% - 96px); min-height: 40px; margin: 0 auto 10px; padding: 4px 12px 8px; font-size: 18px; }
+  .dtl-dialog-close, .k-modal .dtl-dialog-close, .dtl-voucher .dtl-dialog-close { top: 6px; right: 4px; width: 42px; min-width: 42px; height: 42px; min-height: 42px; }
+  /* In a dialog that scrolls as a whole the way out stays in the corner */
+  .dtl-wood-dialog:not(.k-modal, .dtl-notice-dialog) > .dtl-dialog-close { position: sticky; z-index: 5; display: grid; top: 0; right: auto; margin: -50px -4px 8px auto; }
+  .k-modal { --k-h: 100%; }
+  .dtl-dialog-footer { margin-top: 12px; padding-top: 10px; gap: 8px; }
+  .dtl-dialog-footer .dtl-wood-btn { min-height: 46px; font-size: 17px; aspect-ratio: auto; }
+  .k-btn, .k-btn.small { min-height: 40px; }
+  .k-tabs button { min-height: 42px; }
+  .dtl-range { height: 32px; }
+  .dtl-test-audio-btn { min-height: 38px; }
+  #dtl-forgot { min-height: 32px; }
+  #dtl-set-voice, #dtl-set-room { display: flex; aspect-ratio: auto; min-height: 48px; font-size: 17px !important; }
+  .dtl-shop-card { padding: 10px 8px; gap: 6px; }
+  .dtl-shop-card img { width: 60px; height: 60px; }
+  .dtl-shop-card .dtl-wood-btn { padding-inline: 6px; font-size: 14px; }
+  .dtl-room-list { max-height: none; }
+  .dtl-room-item .dtl-wood-btn { flex: none; width: 118px; padding: 0 6px 3px; font-size: 13px; white-space: nowrap; }
+
+  .rs-dialog { width: 100%; height: 100%; padding: 26px 6px 4px; border-width: 18px; }
+  .rs-close { right: -14px; top: -14px; }
+  .rs-title { top: -16px; }
+  .rs-preview { display: none; }
+  .rs-tabs button { min-height: 42px; }
+  .rs-presets button, .rs-suggest { min-height: 40px; }
+  .rs-stepper, .rs-card .rs-stepper { height: 44px; }
+  .rs-stepper button { width: 38px; }
+
+  .bot-dialog { max-height: calc(100dvh - 12px); }
+  .bot-dialog .btn { min-height: 44px; }
+}
+
+/* ===== Upright ===== */
+@media (max-width: 560px) {
+  /* Title: logo and the two ways in, the pair in the middle of the picture */
+  .dtl-welcome { padding: max(56px, var(--st)) 16px max(20px, var(--sb)); justify-content: center; }
+  .dtl-welcome-head { top: max(10px, var(--st)); right: 12px; }
+  .dtl-welcome-content { width: min(100%, 360px); gap: 12px; }
+  .dtl-brand { width: 84%; }
+  .dtl-title-actions { width: 100%; }
+  .dtl-game-btn { min-height: 66px; font-size: 25px; }
+  .dtl-donate-panel { width: 150px; padding: 13px 14px 11px; }
+  .dtl-donate-panel h2 { font-size: 12px; }
+  .dtl-donate-panel p { font-size: 11px; }
+
+  /* Sign in: the tabs already say which form this is */
+  .dtl-auth-panel:not(.is-recovering) h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .dtl-auth-grid { align-items: center; padding-top: max(58px, calc(var(--st) + 50px)); }
+  .dtl-auth-top-nav { top: max(6px, var(--st)); left: 10px; }
+  .dtl-auth-panel { padding: 26px 30px 28px; }
+  .dtl-auth-logo { width: 122px; margin-bottom: 10px; }
+  .dtl-auth-logo-plaque { min-height: 32px; font-size: 30px; }
+  .dtl-auth-panel[data-mode='register'] .dtl-auth-logo-crest { display: none; }
+  .dtl-auth-field { gap: 4px; }
+  .dtl-auth-field label { font-size: 15px; }
+  .dtl-auth-primary { min-height: 58px; font-size: 23px; }
+
+  /* Lobby */
+  .dtl-lobby { padding: max(10px, var(--st)) 12px max(12px, var(--sb)); gap: 10px; }
+  .dtl-lobby-hud { --dtl-hud-h: 44px; }
+  .dtl-lobby-hud .dtl-icon-btn { width: 42px; height: 42px; }
+  .dtl-lobby-hud .dtl-icon-btn.sm { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
+  .dtl-lobby-main { gap: 12px; }
+  .dtl-character-col { gap: 8px; }
+  .dtl-character-stage { max-width: 300px; height: clamp(140px, 27dvh, 270px); }
+  .dtl-turn-btn { width: 42px; height: 42px; }
+  .dtl-emote-strip { width: 100%; max-width: 400px; gap: 4px; padding: 5px; }
+  .dtl-emote-chip { min-height: 42px; font-size: 10.5px; }
+  .dtl-emote-chip .dtl-emote-ico { font-size: 17px; }
+  .dtl-play-menu { width: 100%; max-width: 370px; gap: 8px; }
+  .dtl-play-menu .dtl-wood-btn { height: auto; min-height: clamp(48px, 8.4dvh, 70px); aspect-ratio: auto; font-size: 22px; }
+  .dtl-gear-btn { width: 190px; min-height: 44px; font-size: 17px; }
+  .dtl-bottom-menu { gap: 8px 10px; }
+  .dtl-bottom-menu .dtl-wood-btn { min-height: 48px; font-size: 16px; }
+  body:has(#app.hidden) .k-notes { top: calc(62px + var(--st)); right: 12px; left: 12px; width: auto; }
+
+  .dtl-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dtl-search-bar { flex-wrap: wrap; justify-content: flex-end; }
+  .dtl-search-bar input { flex: 1 1 100%; }
+  .dtl-dialog-footer .dtl-wood-btn { flex: 1; min-width: 0; padding-inline: 8px; font-size: 14px; }
+  .dtl-dialog-footer .dtl-wood-btn.gold { flex: 1.6; }
+  .dtl-dialog-title, .k-modal .dtl-dialog-title { font-size: 16.5px; }
+  .dtl-shop-card .dtl-wood-btn { font-size: 12.5px; }
+  .k-tabs button { font-size: 12.5px; line-height: 1.15; }
+}
+
+@media (max-width: 380px) {
+  .dtl-dialog-title, .k-modal .dtl-dialog-title { padding-inline: 4px; font-size: 14.5px; }
+  .dtl-package { padding-inline: 4px; font-size: 13px; }
+  .dtl-package strong { font-size: 17px; }
+}
+
+/* Browser bars open: the lobby still fits without scrolling */
+@media (max-width: 560px) and (max-height: 720px) {
+  .dtl-lobby { gap: 7px; padding-bottom: max(8px, var(--sb)); }
+  .dtl-lobby-main { gap: 8px; }
+  .dtl-character-col { gap: 5px; }
+  .dtl-character-stage { height: clamp(118px, 22dvh, 158px); }
+  .dtl-emote-chip { min-height: 34px; }
+  .dtl-emote-chip .dtl-emote-lbl { display: none; }
+  .dtl-gear-btn { min-height: 40px; height: 40px; aspect-ratio: auto; }
+  .dtl-play-menu { gap: 5px; }
+  .dtl-play-menu .dtl-wood-btn { min-height: 48px; }
+  .dtl-bottom-menu { gap: 5px 10px; padding: 0; }
+  .dtl-bottom-menu .dtl-wood-btn { min-height: 44px; }
+}
+
+/* ===== Sideways ===== */
+@media (max-height: 520px) and (min-width: 561px) {
+  /* Title */
+  .dtl-welcome { padding: 8px max(20px, var(--sr)) max(8px, var(--sb)) max(24px, var(--sl)); }
+  .dtl-welcome-head { top: 10px; right: max(14px, var(--sr)); }
+  .dtl-donate-panel { right: max(12px, var(--sr)); bottom: max(8px, var(--sb)); }
+
+  /* Sign in: logo and tabs beside the fields, all of it on one screen */
+  .dtl-auth-top-nav { left: max(8px, var(--sl)); top: 8px; }
+  .dtl-auth-back-btn { padding: 0; }
+  .dtl-auth-back-btn span { display: none; }
+  .dtl-auth-back-btn img { width: 44px; height: 44px; }
+  .dtl-auth-grid { grid-template-columns: minmax(0, 1fr); align-items: center; padding: 8px max(8px, var(--sr)) max(8px, var(--sb)) calc(max(8px, var(--sl)) + 50px); }
+  .dtl-auth-panel { --dtl-auth-frame-edge: 24px; display: grid; grid-template-columns: 158px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 20px; width: min(720px, 100%); padding: 24px 28px; }
+  .dtl-auth-logo { grid-area: 2 / 1; width: 130px; margin: 0 auto 8px; }
+  .dtl-auth-panel h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .dtl-auth-tabs { grid-area: 3 / 1; grid-template-columns: 1fr; margin: 0; }
+  .dtl-auth-tabs button { min-height: 42px; }
+  .dtl-auth-form, #dtl-auth-panel.is-recovering .dtl-auth-form { grid-area: 1 / 2 / -1 / 3; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 10px 12px; margin: 0; }
+  .dtl-auth-form > :not(.dtl-auth-field) { grid-column: 1 / -1; }
+  .dtl-auth-panel[data-mode='login'] .dtl-auth-field, .is-recovering .dtl-auth-form > .dtl-auth-field { grid-column: 1 / -1; }
+  .dtl-auth-field { align-content: end; }
+  .dtl-auth-secret-row { grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; }
+  .dtl-auth-primary { min-height: 50px; }
+  .dtl-auth-feedback { padding: 6px 10px; font-size: 13.5px; }
+
+  /* Lobby: play, character, moves side by side; nothing under anything else */
+  .dtl-lobby { --dtl-hud-h: 38px; grid-template-rows: auto minmax(0, 1fr) auto; padding: 8px max(12px, var(--sr)) max(8px, var(--sb)) max(12px, var(--sl)); gap: 6px; overflow-y: auto; }
+  .dtl-lobby-hud { align-items: center; gap: 8px; }
+  .dtl-lobby-brand { width: 96px; }
+  .dtl-lobby-brand img { display: none; }
+  .dtl-lobby-brand strong { height: 38px; margin: 0; font-size: 24px; }
+  .dtl-lobby-hud .dtl-icon-btn { width: 40px; height: 40px; margin: 0; }
+  .dtl-lobby-hud .dtl-icon-btn.sm { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+  .dtl-lobby-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); width: 100%; max-width: 820px; min-height: 158px; gap: 16px; padding: 0; }
+  .dtl-play-menu { max-width: 300px; gap: 6px; }
+  .dtl-play-menu .dtl-wood-btn { aspect-ratio: auto; height: clamp(48px, 15.5dvh, 62px); padding: 0 10px 4px; font-size: 20px; }
+  .dtl-character-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto; align-content: center; gap: 6px 10px; }
+  .dtl-character-stage { grid-row: 1 / 3; max-width: none; height: clamp(146px, 48dvh, 210px); }
+  .dtl-turn-btn { width: 38px; height: 38px; }
+  .dtl-emote-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); align-self: end; width: 100%; gap: 3px; padding: 4px; }
+  .dtl-emote-chip { min-height: 32px; }
+  .dtl-emote-chip .dtl-emote-ico { font-size: 17px; }
+  .dtl-gear-btn { justify-self: center; align-self: start; width: 100%; max-width: 190px; aspect-ratio: auto; height: 42px; padding: 0 8px 3px; font-size: 16px; }
+  .dtl-bottom-menu { width: 100%; max-width: 760px; gap: 8px; padding: 0; }
+  .dtl-bottom-menu .dtl-wood-btn { aspect-ratio: auto; min-height: 0; height: 42px; padding: 0 8px 3px; font-size: 15px; }
+  body:has(#app.hidden) .k-notes { top: 54px; right: max(12px, var(--sr)); }
+  .dtl-toast { bottom: max(10px, var(--sb)); }
+
+  /* Dialogs */
+  .dtl-voucher-art { display: none; }
+  .dtl-voucher form { margin-top: 8px; }
+  .dtl-voucher .dtl-feedback { min-height: 0; }
+  .dtl-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bot-dialog:not(.result-dialog) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; width: min(560px, 94vw); padding: 16px 20px; }
+  .bot-dialog:not(.result-dialog) > :not(label) { grid-column: 1 / -1; }
+  .bot-dialog h2 { font-size: 21px; }
+
+  /* The role card: the button is always there, the text scrolls behind it */
+  dialog.dtl-ri-dialog { width: min(760px, calc(100vw - 2 * max(12px, var(--sl)))); max-height: calc(100dvh - 12px); }
+  .dtl-ri-frame { overflow: visible; padding-bottom: 0; }
+  .dtl-ri-heading h1 { font-size: 22px; }
+  .dtl-ri-close { width: 42px; height: 42px; }
+  .dtl-ri-card-img { max-width: 118px; }
+  .dtl-ri-footer { position: sticky; bottom: 0; z-index: 4; margin: 8px -12px 0; padding: 6px 12px 10px; background: #1b2922; }
+  dialog.dtl-ri-dialog .dtl-ri-gold-btn { min-height: 44px; }
+}
+
+/* ===== In the game, sideways: controls left and right, the village between them from top to bottom ===== */
+@media (max-height: 520px) and (min-width: 561px) {
+  .gh { padding-left: max(5px, var(--sl)); padding-right: max(5px, var(--sr)); padding-bottom: max(5px, calc(var(--sb) - 12px)); }
+  .gh > :is(.gh-sidebar, .vp) { right: max(5px, var(--sr)); }
+  .gh .gh-brand > strong, .gh .shv2-host-label { display: none; }
+  .gh .gh-header { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .gh .gh-toggle { white-space: nowrap; }
+  .gh .shv2-host { flex-wrap: nowrap; max-width: none; }
+  .gh .shv2-host-btn { white-space: nowrap; }
+  .gh .phase-banner { left: 0; right: 0; width: max-content; max-width: calc(100% - 116px); margin: 0 auto; transform: none; }
+  .bot-match .gh .gh-map-hint { display: none; }
+}
+@media (max-height: 520px) and (min-width: 561px) and (min-aspect-ratio: 2/1) {
+  .gh {
+    --side: clamp(124px, 16vw, 150px);
+    grid-template: auto auto minmax(0, 1fr) auto / var(--side) minmax(0, 1fr) var(--side); gap: 6px;
+  }
+  .gh .gh-header, .gh .gh-world, .gh .gh-dock { display: contents; }
+  .gh::before, .gh::after { content: ''; grid-row: 1 / -1; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(#4d3622, #2a231a); box-shadow: 0 2px 10px #0006; }
+  .gh::before { grid-column: 1; }
+  .gh::after { grid-column: 3; }
+  .gh :is(.gh-brand, .gh-phase, .gh-self, .gh-voice) { grid-column: 1; z-index: 1; margin: 0 6px; }
+  .gh :is(.gh-header-right, .gh-actions) { grid-column: 3; z-index: 1; margin: 0 6px; }
+  .gh .gh-viewport { grid-area: 1 / 2 / -1 / 3; grid-template: 100% / 100%; }
+
+  /* Up to 12% larger than the slot: only trees at the edges of the picture are lost */
+  .gh .gh-map, .gh .gh-map-ui { --map-w: min(max(100cqw, 100cqh * var(--map-ratio)), 1.12 * min(100cqw, 100cqh * var(--map-ratio))); }
+  .gh .gh-map { width: var(--map-w); }
+  .gh .gh-map-ui { inset: max(0px, (var(--map-w) / var(--map-ratio) - 100cqh) / 2) max(0px, (var(--map-w) - 100cqw) / 2); }
+
+  /* Left: room, clock, self, voice */
+  .gh .gh-brand { grid-row: 1; margin-top: 7px; }
+  .gh .gh-room { padding: 0; border: 0; }
+  .gh .gh-room h1 { font-size: 14px; }
+  .gh .gh-code { gap: 1px; font-size: 10.5px; letter-spacing: -0.2px; }
+  .gh .gh-icon.small { width: 24px; height: 28px; margin: -5px 0; }
+  .gh.in-match .gh-brand { display: none; }
+  .gh .gh-phase { grid-row: 2; flex-wrap: wrap; gap: 1px 6px; padding: 5px 7px; }
+  .gh.in-match .gh-phase { grid-row: 1 / 3; margin-top: 7px; }
+  .gh .gh-phase small { font-size: 11px; line-height: 1.25; white-space: normal; }
+  .gh .gh-phase time { flex: 1 0 100%; padding: 0; border: 0; text-align: center; font-size: 21px; line-height: 1.15; }
+  .gh .gh-self { grid-row: 3; align-self: center; }
+  .gh .gh-avatar { width: 36px; height: 36px; }
+  .gh .gh-self-card { gap: 7px; width: 100%; min-height: 40px; }
+  .gh .gh-self-card b { font-size: 13px; }
+  .gh .gh-role-card { gap: 7px; }
+  .gh .gh-role-art { width: 34px; }
+  .gh .gh-link { min-height: 30px; }
+  .gh .gh-voice { grid-row: 4; margin-bottom: 7px; padding: 0; border: 0; }
+  .gh .cv-voice-dock { display: grid; grid-template-columns: 1fr 1fr 34px; align-items: start; gap: 5px 2px; }
+  .gh .cv-art-control { min-width: 0; font-size: 9.5px !important; }
+  .gh .cv-art-control img { width: 38px; height: 38px; }
+  .gh .cv-voice-side { display: contents; }
+  .gh .cv-btn-sound { width: 34px; height: 38px; }
+  .gh .cv-voice-side select { grid-column: 1 / -1; height: 34px; min-height: 34px; }
+  .gh .cv-hold-btn { grid-column: 1 / -1; min-height: 42px; text-align: center; font-size: 13px !important; font-weight: 700 !important; }
+  .gh .cv-hold-btn:disabled { display: none; }
+
+  /* Right: lists and menu above, what to do now below, under the thumb */
+  .gh .gh-header-right { grid-row: 1 / 3; align-self: start; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px 0; margin-top: 7px; justify-items: center; }
+  .gh .gh-toggle { grid-column: span 5; justify-self: stretch; min-height: 36px; padding: 0; font-size: 11.5px !important; }
+  .gh #gh-open-roster { grid-column: span 7; margin-right: 4px; }
+  .gh .gh-header-right .gh-icon { grid-column: span 3; width: min(100%, 36px); height: 36px; }
+  /* Taller than the column only with a notice on show: then it scrolls instead of covering the menu */
+  .gh .gh-actions { grid-row: 3 / 5; display: flex; flex-direction: column; min-height: 0; margin-bottom: 7px; padding: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }
+  .gh .gh-actions::before { content: ''; margin-top: auto; }
+  .gh .gh-actions > * { flex: none; }
+  .gh .shv2-panel { position: static; }
+  .gh .gh-btn-row { flex-direction: column; gap: 5px; }
+  .gh .gh-btn { flex: none; width: 100%; max-width: none; min-height: 46px; padding: 4px 6px 6px; font-size: 13.5px !important; }
+  .gh .gh-lobby-actions small { font-size: 11px; line-height: 1.25; }
+  .gh .shv2-body { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+  .gh .shv2-tiles { justify-content: center; }
+  /* A single skill is named on its button already */
+  .gh .shv2-tiles.single { display: none; }
+  .gh .shv2-tile { width: 46px; }
+  .gh .shv2-tile img { width: 36px; height: 36px; }
+  .gh .shv2-selection { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
+  .gh .shv2-line-head span { font-size: 11.5px; }
+  .gh .shv2-text-btn { order: 1; min-height: 26px; }
+  .gh .shv2-select { grid-column: 1 / -1; width: 100%; min-height: 36px; }
+  .gh .shv2-actions { flex-direction: column; align-items: stretch; gap: 4px; }
+  .gh :is(.shv2-primary, #vhud-confirm-btn) { flex: none; width: 100%; min-width: 0; min-height: 44px; font-size: 12px !important; white-space: normal; }
+  .gh :is(.shv2-secondary, .vhud-wood-btn:not(#vhud-confirm-btn)) { min-height: 34px; white-space: normal; }
+  .gh .shv2-status { text-align: center; }
+  .gh .shv2-status p { font-size: 11.5px; }
+  .gh .vhud-own-choice { white-space: normal; font-size: 12px; }
+  /* The private notes: a small tab in the upper right corner of the map */
+  .gh .shv2-journal { inset: 11px calc(max(5px, var(--sr)) + var(--side) + 12px) auto auto; }
+  .gh .shv2-journal-toggle { min-height: 36px; padding: 3px 8px; }
+  .gh .shv2-journal-toggle > span:first-child { width: 1em; overflow: hidden; white-space: nowrap; }
+  .gh .shv2-journal-content { bottom: auto; top: calc(100% + 5px); width: 250px; max-height: 170px; }
+  .gh .cv-top-speaker-pill { top: 48px; }
+
+  /* On the map: emotes in one corner, notes along the edges */
+  .gh .gh-emotes { grid-area: 4 / 2; justify-self: start; align-self: end; position: relative; z-index: 5; margin: 0 0 6px 6px; padding: 0; border: 0; }
+  .gh .gh-emote-toggle { width: 44px; height: 44px; border-radius: 50%; background: #2f4638e6; }
+  .gh .gh-emote-box { left: 0; transform: none; width: 268px; }
+  .gh .gh-map-hint { left: 56px; bottom: 8px; max-width: calc(100% - 64px); }
+  .gh .shv2-host { bottom: 6px; }
+  .gh .shv2-host-btn { min-height: 32px; }
+
+  /* Drawers open beside the right column, whose buttons close them again */
+  .gh > :is(.gh-sidebar, .vp) { top: 5px; bottom: max(5px, calc(var(--sb) - 12px)); right: calc(max(5px, var(--sr)) + var(--side) + 6px); width: min(330px, 56vw); }
+  .jr { top: 5px; right: calc(max(5px, var(--sr)) + 156px); bottom: 5px; }
+}
+@media (max-height: 520px) and (min-width: 561px) and (min-aspect-ratio: 2/1) and (max-width: 800px) {
+  .gh .gh-toggle { font-size: 10.5px !important; }
+  .gh .cv-art-control { font-size: 8.5px !important; }
+  .gh .shv2-line-head span, .gh .shv2-text-btn { font-size: 10.5px !important; white-space: nowrap; }
+}

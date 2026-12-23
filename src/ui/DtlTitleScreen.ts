@@ -767,7 +767,7 @@ export function mountDtlTitleScreen(
       void logout();
     });
 
-    (settingsModal.querySelector('#dtl-set-done') as HTMLElement | null)?.focus();
+    (settingsModal.querySelector('#dtl-set-done') as HTMLElement | null)?.focus({ preventScroll: true });
   };
 
   const logout = async () => {

@@ -8,6 +8,8 @@ import { mountDtlTitleScreen } from './ui/DtlTitleScreen';
 import { buildGameShell } from './ui/GameShell';
 import { PlaygroundUIController, mountPlaygroundUI } from './ui/PlaygroundUI';
 import { setRoomConfig } from './werewolf/RoomConfig';
+// Last, so that it wins over the desktop rules
+import './ui/mobile.css';
 
 const appEl = document.getElementById('app')!;
 const canvasHost = document.getElementById('game-container')!;
@@ -111,6 +113,12 @@ function applyUserToScene(scene: CharacterPlayground, user: DtlUserProfile): voi
   }
 }
 
+/** Phones draw the small map at twice its size on the page, or it looks blurred. */
+const canvasDensity =
+  window.matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 560
+    ? Math.min(2, Math.max(1, window.devicePixelRatio || 1))
+    : 1;
+
 function bootGameIfNeeded(): void {
   if (phaserGame) return;
 
@@ -119,10 +127,11 @@ function bootGameIfNeeded(): void {
     parent: 'game-container',
     backgroundColor: '#1a1410',
     scale: {
-      mode: Phaser.Scale.RESIZE,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: canvasHost.clientWidth,
-      height: canvasHost.clientHeight,
+      mode: canvasDensity > 1 ? Phaser.Scale.NONE : Phaser.Scale.RESIZE,
+      zoom: 1 / canvasDensity,
+      autoCenter: canvasDensity > 1 ? Phaser.Scale.NO_CENTER : Phaser.Scale.CENTER_BOTH,
+      width: canvasHost.clientWidth * canvasDensity,
+      height: canvasHost.clientHeight * canvasDensity,
     },
     render: {
       antialias: true,
@@ -135,9 +144,13 @@ function bootGameIfNeeded(): void {
   phaserGame = new Phaser.Game(config);
   exposeForDev('__CHARACTER_GAME__', phaserGame);
   // The map slot changes with the window and with the HUD around it
-  new ResizeObserver(() => {
-    if (canvasHost.clientWidth && phaserGame?.scale.getParentBounds()) phaserGame.scale.refresh();
-  }).observe(canvasHost);
+  const fit = () => {
+    if (!canvasHost.clientWidth || !phaserGame?.isBooted) return;
+    if (canvasDensity > 1) phaserGame.scale.resize(canvasHost.clientWidth * canvasDensity, canvasHost.clientHeight * canvasDensity);
+    else if (phaserGame.scale.getParentBounds()) phaserGame.scale.refresh();
+  };
+  phaserGame.events.once(Phaser.Core.Events.READY, fit);
+  new ResizeObserver(fit).observe(canvasHost);
 }
 
 /** The handbook's last page: the practice setup, once the game stands. */
