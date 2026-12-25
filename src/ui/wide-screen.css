@@ -1,0 +1,195 @@
+/* Computers: the village fills the whole window and the panels float over it, larger on larger windows.
+   Loaded after the other game styles and before mobile.css. MapPan.ts measures the panels and sets
+   --free-t/-r/-b (space they take), --fire (the middle of the ring), --map-x and --pan. */
+@font-face {
+  font-family: 'DTL UI'; font-weight: 200 1000; font-display: swap;
+  src: url('/assets/fonts/nunito-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DTL UI'; font-weight: 200 1000; font-display: swap;
+  src: url('/assets/fonts/nunito-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* --text: the player's own text size (PlayerPrefs.ts) */
+:root { --ui-base: 1; --ui: calc(var(--ui-base) * var(--text, 1)); }
+/* Drawers of small screens have words on their buttons, which close them too */
+.gh-toggle svg, .gh-window-close { display: none; }
+
+@media (min-width: 1001px) and (min-height: 561px) {
+  .gh, .vp, .pm { font-family: 'DTL UI', system-ui, 'Segoe UI', sans-serif; }
+  .gh { font-weight: 600; }
+  .gh {
+    --side: 295px; --muted: #e2d8bd;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) var(--side); background: #16251d;
+  }
+  .gh .gh-world { display: contents; }
+  .gh > .gh-header { grid-area: 1 / 1 / 2 / 3; }
+  .gh .gh-dock { grid-area: 3 / 1 / 4 / 3; }
+  .gh > .gh-sidebar { grid-area: 2 / 2 / 3 / 3; }
+  .gh > .vp { grid-area: 2 / 2 / 4 / 3; }
+  .gh :is(.gh-header, .gh-dock, .gh-sidebar), .gh > .vp { z-index: 1; zoom: var(--ui); }
+  .gh > .vp { z-index: 7; }
+  .pm { zoom: var(--ui); }
+
+  /* --- The village --- */
+  .gh .gh-viewport { position: absolute; inset: 0; z-index: 0; display: block; border: 0; border-radius: 0; box-shadow: none; }
+  .gh .gh-map { position: absolute; left: var(--map-x, 0px); top: calc(-1 * var(--pan, 0px)); width: max(100cqw, 100cqh * var(--map-ratio)); overflow: visible; }
+  /* What is written on the map keeps to the part no panel covers */
+  .gh :is(.gh-map-ui, .jscene-layer) {
+    inset: calc(var(--pan, 0px) + var(--free-t, 0px)) auto auto calc(-1 * var(--map-x, 0px));
+    width: calc(100cqw - var(--free-r, 0px)); height: calc(100cqh - var(--free-t, 0px) - var(--free-b, 0px));
+  }
+  .gh .gh-map-ui > :not(.cine) { zoom: var(--ui); }
+  .gh .gh-map-label { display: none; }
+  /* Moved left for an open window: the edge of the river goes on as its mirror image */
+  .gh .gh-map-short canvas { -webkit-box-reflect: right; }
+  /* Centred over the fire; zoomed parts count their place in zoomed pixels */
+  .gh :is(.phase-banner, .shv2-public-toast) { left: calc(var(--fire, 50%) / var(--ui)); }
+  /* The night order stands beside the call: below it are the names of the back row */
+  .gh .phase-banner { flex-direction: row; gap: 9px; width: max-content; max-width: 76%; }
+  .gh .phb-order li { width: 32px; height: 32px; opacity: 0.9; }
+  .gh .phb-order li.done { opacity: 0.5; }
+  .gh .phb-order img { width: 22px; height: 22px; }
+  .gh .cine-card { left: var(--fire, 50%); }
+  .gh .cine-card p { font-family: 'DTL UI', system-ui, sans-serif; }
+  /* One row above the controls: hint and practice buttons; the skip buttons stand over them */
+  .gh .shv2-host { right: 14px; bottom: 10px; max-width: none; flex-wrap: nowrap; padding: 4px 7px; }
+  .gh .shv2-host-label { display: none; }
+  .gh .shv2-host-btn { white-space: nowrap; font-size: 12.5px; }
+  .gh :is(.cine-skip, .jscene-controls) { right: 14px; bottom: calc(64px * var(--ui)); }
+  /* Scenes darken all of the window, not only that part */
+  .gh .cine { overflow: visible; }
+  .gh .cine-light { inset: calc(-1 * var(--free-t, 0px)) calc(-1 * var(--free-r, 0px)) calc(-1 * var(--free-b, 0px)) 0; }
+  .dtl-judgment-cutaway .gh .jscene-layer { box-shadow: 0 0 0 100vmax #0b161ee8; }
+  /* The player walks behind a panel: see-through until they are out again */
+  .gh .gh-behind { opacity: 0.38; }
+  .gh .gh-behind:is(:hover, :focus-within) { opacity: 1; }
+  .gh :is(.gh-dock > div, .gh-roster, .cv-chat-panel, .vhud-board) { transition: opacity 0.2s; }
+
+  /* --- Panels --- */
+  .gh .gh-header { padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; }
+  .gh .gh-header > * { pointer-events: auto; }
+  .gh :is(.gh-brand, .gh-phase, .gh-header-right) {
+    min-height: 58px; border: 1px solid #c79d5f; border-radius: 14px;
+    background: linear-gradient(#5d3e26f5, #35241af5); box-shadow: 0 4px 14px #0007, inset 0 1px 0 #ffdf9a40;
+  }
+  .gh .gh-brand { justify-self: start; max-width: 100%; padding: 4px 18px 5px 16px; }
+  .gh .gh-phase { padding: 5px 18px 5px 14px; background: linear-gradient(#2f4d3df7, #1d3328f7); }
+  .gh .gh-header-right { justify-self: end; padding: 4px 10px 4px 16px; }
+  .gh :is(.gh-roster, .cv-chat-panel, .vhud-board) { border-color: #c79d5f; border-radius: 14px; box-shadow: 0 4px 16px #0008, inset 0 1px 0 #ffdf9a33; }
+
+  /* --- Windows: closed until their button is pressed, and the village shows through --- */
+  .gh .gh-sidebar { pointer-events: none; }
+  .gh .gh-sidebar > * { pointer-events: auto; }
+  .gh:not([data-drawer~='roster']) .gh-roster { display: none; }
+  body:not(.is-voting) .gh[data-drawer=''] .gh-sidebar { display: none; }
+  .gh :is(.gh-roster, .cv-chat-panel, .vhud-board) { background: #14241cbd; text-shadow: 0 1px 2px #000c; }
+  .gh .vhud-board { max-height: 78%; background: #2b1f14c7; }
+  .gh .gh-seat { background: #1b302699; }
+  .gh .gh-seat.me { background: #46674ea6; }
+  .gh .gh-seat.empty { display: none; }
+  .gh .gh-roster { min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
+  .gh .cv-chat-panel { max-height: 560px; }
+  .gh .gh-toggle svg, .gh .gh-window-close { display: block; }
+  .gh .gh-window-close { font-size: 22px !important; }
+  .gh .gh-toggle { display: grid; place-items: center; width: 38px; height: 38px; margin: 0 2px; padding: 0; border: 2px solid #d9a95c; border-radius: 10px; background: linear-gradient(#6d4a2c, #432c1b); color: #ffe2a6; }
+  .gh .gh-toggle svg { width: 23px; height: 23px; }
+  .gh .gh-toggle > span:not(.gh-unread) { display: none; }
+  .gh .gh-toggle[aria-expanded='true'] { background: linear-gradient(#a87732, #6f4b20); border-color: #ffe2a6; }
+  .gh .gh-unread { font-size: 12px; }
+  .jr { top: calc(76px * var(--ui)); right: calc(10px * var(--ui)); bottom: 12px; }
+
+  /* --- No bar below: the microphone in the corner, and what to do now in the middle --- */
+  .gh .gh-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; }
+  .gh .gh-dock > div { padding: 0; border: 0; pointer-events: auto; }
+  .gh .gh-voice { grid-area: 1 / 1; justify-self: start; }
+  .gh .gh-emotes { grid-area: 1 / 1; justify-self: start; position: relative; margin-left: 190px; }
+  .gh .gh-actions { grid-area: 1 / 2; }
+  .gh .gh-self { grid-area: 1 / 3; justify-self: end; }
+  .gh:not(.in-match) .gh-self { display: none; }
+  .gh .cv-voice-dock { position: relative; gap: 6px; }
+  .gh .cv-art-control { min-width: 0; filter: drop-shadow(0 2px 4px #000a); }
+  .gh .cv-art-control img { width: 58px; height: 58px; }
+  .gh .cv-art-control span { display: none; }
+  .gh .cv-voice-side { flex: none; width: auto; }
+  .gh .cv-voice-side :is(select, .cv-meter), .gh .cv-hold-btn:disabled, .gh .cv-voice-status:not(.is-error) { display: none; }
+  .gh .cv-btn-sound, .gh .gh-emote-toggle { display: block; width: 52px; height: 52px; border: 2px solid #d9a95c; border-radius: 50%; background: linear-gradient(#6d4a2c, #432c1b); box-shadow: 0 2px 6px #0009; }
+  /* Only while the microphone is ready to be held, or something is wrong with it */
+  .gh .cv-hold-btn, .gh .cv-voice-status.is-error { position: absolute; left: 0; bottom: calc(100% + 8px); width: max-content; max-width: 300px; padding: 6px 13px; border: 1px solid #c79d5f; border-radius: 10px; background: #13261de6; }
+  .gh .cv-voice-status.is-error { bottom: calc(100% + 48px); }
+  .gh .gh-emote-toggle { margin-bottom: 3px; font-size: 26px !important; }
+  .gh .gh-emote-box { display: none; position: absolute; z-index: 5; left: -190px; bottom: calc(100% + 10px); width: 330px; padding: 9px; border: 1px solid #c79d5f; border-radius: 12px; background: #2b2117e0; }
+  .gh .gh-emotes.open .gh-emote-box { display: block; }
+  .gh .gh-emote-grid, .gh.in-match .gh-emote-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .gh .gh-emote, .gh.in-match .gh-emote { height: 48px; font-size: 24px !important; }
+  .gh .gh-lobby-actions small, .gh .gh-wait { justify-self: center; padding: 3px 12px; border-radius: 9px; background: #13261dcc; color: #f3ecd6; }
+  .gh .gh-lobby-actions .gh-btn { flex: none; width: 230px; }
+  .gh .gh-self :not([hidden]).gh-role-card { padding: 8px 14px; border: 1px solid #c79d5f99; border-radius: 14px; background: #2b1f14cc; }
+  .gh .shv2-panel { width: min(520px, 42vw); }
+  .gh .shv2-body { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .gh .shv2-tiles.single { display: none; }
+  .gh .shv2-tiles { padding: 4px; border-radius: 14px; background: #1d1711b8; }
+  .gh .shv2-actions { justify-content: center; }
+  .gh .shv2-ask, .gh .vhud-own-choice { padding: 7px 18px; border-radius: 20px; font-size: 16px; }
+  .gh .shv2-tile { width: 74px; padding: 6px 4px; }
+  .gh .shv2-tile img { width: 54px; height: 54px; }
+  .gh .shv2-tile small { display: none; }
+  .gh .shv2-tile b { display: block; margin-top: 2px; font-size: 12px; line-height: 1.15; color: #ffe1a8; }
+  .gh .shv2-hint, .gh .shv2-hold p, .gh .shv2-status p, .gh .shv2-notice { font-size: 13.5px; color: #f1e6c8; }
+  .gh .shv2-status b { font-size: 16px; }
+  .gh :is(.shv2-primary, #vhud-confirm-btn) { flex: none; min-width: 250px; max-width: 380px; min-height: 54px; padding: 6px 34px; overflow: hidden; text-overflow: ellipsis; font-size: 18px !important; }
+  .gh .shv2-secondary { min-height: 40px; padding: 4px 16px; border-color: #c79d5f; border-radius: 10px; font-size: 14px !important; }
+  .gh .shv2-journal-toggle { padding: 6px 12px; border-color: #c79d5f99; border-radius: 10px; background: #2b1f14d9; color: #f6e3bb !important; font-size: 13px !important; }
+  .gh .shv2-journal-content { border-radius: 12px; background: #2b1f14f2; color: #f8ecd0; font-size: 14.5px; }
+  .gh .gh-toggle:disabled { opacity: 0.45; filter: grayscale(0.7); }
+  .gh .vhud-board-actions { width: min(560px, 44vw); gap: 7px; }
+  /* The board shows who has votes; the list button opens everybody */
+  .gh:not([data-drawer~='roster']) .vhud-row[data-count='0']:not(.is-pending-choice, .is-own-choice) { display: none; }
+  .gh .vhud-rows:not(:has(> *)) { padding: 0; }
+  /* Tablets have the emotes beside the microphone already */
+  .gh .tc.locked, .gh .tc [data-tc='emote'] { display: none; }
+  .gh .shv2-journal { right: 8px; bottom: calc(100% + 7px); }
+  .gh .gh-map-hint { left: 14px; bottom: 12px; border-color: #c79d5f99; border-radius: 10px; background: #13261dee; color: #f3ecd6; }
+
+  /* --- Text: larger, heavier, lighter on the dark wood --- */
+  .gh .gh-room h1, .gh .gh-phase b { letter-spacing: 0.2px; }
+  .gh .gh-code, .gh .gh-phase small { font-size: 13.5px; color: #eadfc4; }
+  .gh small { font-size: 12.5px; }
+  .gh .gh-seat-name { font-size: 14px; font-weight: 700; }
+  .gh .gh-seat small { font-size: 12px; color: #b9ebb4; }
+  .gh .gh-seat.wait small { color: #f0d39c; }
+  .gh .gh-seat.off small { color: #f0b09a; }
+  .gh .gh-seat.empty { opacity: 1; background: #1828208c; color: #b3bfaa; }
+  .gh .gh-seat.empty .gh-seat-name { font-weight: 600; }
+  .gh .gh-roster > p, .gh .cv-channel-status, .gh .cv-system-msg { font-size: 13.5px; color: #efe2c0; }
+  .gh .cv-name-line { font-size: 14px; }
+  .gh .cv-name-line time { font-size: 12px; color: #c3c5ae; }
+  .gh .cv-msg-content p, .gh .cv-input-box input { font-size: 15px; color: #f8f4e4; }
+  .gh .cv-input-box input::placeholder { color: #a9b8a6; }
+  .gh .cv-composer-footer, .gh .cv-typing { font-size: 12.5px; color: #d3d9bf; }
+  .gh .cv-voice-status { color: #f3dcae; }
+  .gh .gh-emote kbd { font: 700 11px 'DTL UI', system-ui, sans-serif; color: #fff0c8; }
+  .gh .gh-emote:hover span { transform: scale(1.15); }
+  .gh .shv2-tile small { font-size: 11px; }
+  .gh .phb-call { font-size: 15px; }
+}
+/* The number of players is in their window too: the clock needs the room */
+@media (min-width: 1001px) and (max-width: 1250px) and (min-height: 561px) { .gh .gh-count { display: none; } }
+/* Laptops */
+@media (min-width: 1001px) and (max-width: 1500px) and (min-height: 561px) {
+  .gh .gh-seat-name { font-size: 13px; }
+  .gh .gh-seat small { font-size: 11.5px; }
+  .gh .gh-roster > p, .gh .cv-channel-status { font-size: 12.5px; }
+  .gh .cv-art-control img { width: 50px; height: 50px; }
+  .gh .cv-btn-sound, .gh .gh-emote-toggle { width: 46px; height: 46px; }
+  .gh .gh-emotes { margin-left: 168px; }
+  .gh .gh-emote-box { left: -168px; }
+  .gh .gh-toggle { width: 34px; height: 34px; }
+  .gh :is(.gh-brand, .gh-phase, .gh-header-right) { min-height: 50px; }
+}
+@media (min-width: 1501px) and (min-height: 561px) { .gh { --side: 330px; } }
+@media (min-width: 1800px) and (min-height: 860px) { :root { --ui-base: 1.12; } .gh { --side: 372px; } }
+@media (min-width: 2200px) and (min-height: 1080px) { :root { --ui-base: 1.32; } .gh { --side: 440px; gap: 12px; padding: 12px; } }
+@media (min-width: 3000px) and (min-height: 1500px) { :root { --ui-base: 1.65; } .gh { --side: 550px; gap: 14px; padding: 14px; } }
+@media (min-width: 3600px) and (min-height: 1800px) { :root { --ui-base: 2; } .gh { --side: 670px; } }

@@ -18,7 +18,7 @@ export function createRoomSync(onRoom: (room: DtlRoomSummary, changedByHost: boo
     apply: (next, notify = false) => {
       // An answer sent before a save may arrive after it
       if (!room || next.code !== room.code || (next.revision ?? 0) < (room.revision ?? 0)) return;
-      const settings = (r: DtlRoomSummary) => JSON.stringify([r.name, r.maxPlayers, r.timings, r.deck, r.micEnabled, r.isPrivate]);
+      const settings = (r: DtlRoomSummary) => JSON.stringify([r.name, r.maxPlayers, r.timings, r.deck, r.rules, r.micEnabled, r.isPrivate]);
       const changed = settings(next) !== settings(room);
       room = next;
       setRoomConfig(next);

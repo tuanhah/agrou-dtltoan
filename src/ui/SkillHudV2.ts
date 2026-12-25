@@ -84,6 +84,9 @@ export function deriveSkillHudStatus(
   return 'locked';
 }
 
+/** Roles with nothing to do in a night without a victim. */
+const CALM_ROLES: RoleId[] = ['werewolf', 'white_wolf', 'little_girl'];
+
 /** Short reason when there is no usable action (never reveals other players' secrets). */
 export function lockedReason(view: ClientMatchStateView, items: RoleSkillMenuItem[]): { title: string; hint: string } {
   if (!view.selfIsAlive && !isLastActWindow(view)) {
@@ -98,14 +101,17 @@ export function lockedReason(view: ClientMatchStateView, items: RoleSkillMenuIte
   if (view.phase === 'DAY_DISCUSSION') {
     return {
       title: view.dayNumber > 0 ? 'Đã sang bình minh' : 'Thảo luận ban ngày',
-      hint: 'Kỹ năng ban đêm đã khóa. Hãy chờ biểu quyết.',
+      hint: 'Nói hoặc nhắn xem bạn nghi ai. Sắp đến giờ bỏ phiếu.',
     };
   }
   if (view.phase === 'DAY_VOTE') {
     return { title: 'Đang biểu quyết', hint: 'Bỏ phiếu ẩn danh trên bảng phiếu.' };
   }
   if (items.length > 0 && items.every((i) => i.consumed || i.skipped)) {
-    return { title: 'Đã hoàn tất lượt', hint: 'Chờ chuyển pha.' };
+    return { title: 'Đã hoàn tất lượt', hint: 'Chờ những người khác làm xong.' };
+  }
+  if (view.calmNight && CALM_ROLES.includes(view.selfRole!)) {
+    return { title: 'Đêm đầu yên bình', hint: 'Đêm nay chưa ai bị hại. Hãy đợi trời sáng.' };
   }
   const reason = items.find((i) => !i.enabled && i.disabledReason)?.disabledReason;
   if (reason) return { title: 'Chưa đến lượt', hint: reason };
@@ -199,35 +205,43 @@ export function actionHint(view: ClientMatchStateView, item: RoleSkillMenuItem |
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-function primaryLabel(item: RoleSkillMenuItem, local: SkillHudLocalState): string {
+/** What each skill does to the person picked: the button says it with their name. */
+const VERBS: Partial<Record<RoleMenuSkillId, { act: string; ask: string }>> = {
+  vote_commit: { act: 'Bỏ phiếu cho', ask: 'bỏ phiếu' },
+  witch_heal: { act: 'Cứu', ask: 'cứu' },
+  witch_poison: { act: 'Đầu độc', ask: 'đầu độc' },
+  chief_appoint: { act: 'Trao chức cho', ask: 'trao chức Trưởng Làng' },
+  seer_inspect: { act: 'Soi', ask: 'soi' },
+  guard_cast: { act: 'Bảo vệ', ask: 'bảo vệ' },
+  wolf_attack: { act: 'Cắn', ask: 'cắn' },
+  white_wolf_kill: { act: 'Cắn', ask: 'cắn' },
+  cupid_link: { act: 'Ghép đôi', ask: 'ghép đôi' },
+  pied_piper_charm: { act: 'Thôi miên', ask: 'thôi miên' },
+  hunter_release: { act: 'Bắn', ask: 'bắn' },
+};
+
+/** Says what a confirmed skill did, for the middle of the screen. */
+export const doneLine = (skillId: RoleMenuSkillId, names: string[]): string =>
+  `✓ Đã ${(VERBS[skillId]?.act ?? 'chọn').toLowerCase()} ${names.join(' và ')}`;
+
+function primaryLabel(item: RoleSkillMenuItem, local: SkillHudLocalState, picked: string): string {
   if (local.pending) return 'Đang xác nhận…';
   if (skillMode(item) === 'hold') return local.holding ? 'Đang nhìn trộm · Thả để dừng' : 'Giữ để nhìn trộm';
-  switch (item.skillId) {
-    case 'vote_commit':
-      return 'Xác nhận phiếu';
-    case 'witch_heal':
-      return 'Xác nhận dùng cứu';
-    case 'witch_poison':
-      return 'Xác nhận dùng độc';
-    case 'chief_appoint':
-      return 'Trao chức Trưởng Làng';
-    case 'seer_inspect':
-      return 'Soi người chơi';
-    case 'guard_cast':
-      return 'Bảo vệ người này';
-    case 'wolf_attack':
-      return 'Cắn người này';
-    case 'white_wolf_kill':
-      return 'Cắn Sói này';
-    case 'cupid_link':
-      return 'Ghép đôi';
-    case 'pied_piper_charm':
-      return 'Thôi miên';
-    case 'hunter_release':
-      return 'Bắn người này';
-    default:
-      return 'Xác nhận kỹ năng';
+  return `${VERBS[item.skillId]?.act ?? 'Chọn'} ${picked}`;
+}
+
+/** The line that says whom to touch on the map; nothing once the button can say it. */
+function askLine(view: ClientMatchStateView, item: RoleSkillMenuItem, targets: RoleSkillTargetCandidate[], picked: string, count: number): string {
+  const verb = VERBS[item.skillId]?.ask ?? 'chọn';
+  if (item.requiredTargets === 2) {
+    if (!count) return `Chạm vào hai người bạn muốn ${verb}`;
+    // With both picked the button names them
+    return count < 2 ? `Mục tiêu ${count}/2: ${picked} · chạm thêm một người` : '';
   }
+  if (count) return '';
+  if (item.skillId === 'wolf_attack' && view.wolfPackTargetId) return 'Chạm người khác nếu muốn đổi';
+  const valid = targets.filter((c) => c.valid);
+  return valid.length === 1 ? `Chạm vào ${valid[0].displayName} để ${verb}` : `Chạm vào người bạn muốn ${verb}`;
 }
 
 function tileSubtitle(item: RoleSkillMenuItem): string {
@@ -275,6 +289,7 @@ export function renderSkillHudV2(
     })
     .join('');
 
+  const picked = local.selectedTargetIds.map((id) => nameOf(view, id)).join(' và ');
   let actionBlock = '';
   if (current) {
     const mode = skillMode(current);
@@ -284,26 +299,8 @@ export function renderSkillHudV2(
       local.selectedTargetIds.length >= current.minTargets &&
       local.selectedTargetIds.length <= current.requiredTargets &&
       local.selectedTargetIds.length > 0;
-    const selection =
-      mode === 'target'
-        ? `<div class="shv2-selection">
-            <div class="shv2-line-head">
-              <span>Mục tiêu ${local.selectedTargetIds.length}/${current.requiredTargets}</span>
-              <button type="button" class="shv2-text-btn" data-shv2-clear ${local.selectedTargetIds.length && !local.pending ? '' : 'disabled'}>Bỏ chọn</button>
-            </div>
-            <select class="shv2-select" data-shv2-target-select aria-label="Chọn mục tiêu" ${local.pending ? 'disabled' : ''}>
-              <option value="">${local.selectedTargetIds.length ? 'Đổi / chọn mục tiêu' : 'Chọn trên bản đồ hoặc danh sách'}</option>
-              ${candidates
-                .map(
-                  (c) =>
-                    `<option value="${esc(c.playerId)}" ${c.valid ? '' : 'disabled'}>${c.recommended ? '★ ' : ''}${esc(c.displayName)}${
-                      local.selectedTargetIds.includes(c.playerId) ? ' ✓' : ''
-                    }${c.valid ? '' : ' · ' + esc(c.disabledReason ?? 'không hợp lệ')}</option>`,
-                )
-                .join('')}
-            </select>
-          </div>`
-        : '';
+    const count = local.selectedTargetIds.length;
+    const ask = mode === 'target' ? askLine(view, current, candidates, picked, count) : '';
     const holdBox =
       mode === 'hold'
         ? `<div class="shv2-hold"><p>Giữ nút để quan sát lúc Sói thức.</p><small>Thả tay là dừng ngay.</small></div>`
@@ -311,10 +308,11 @@ export function renderSkillHudV2(
     const primaryDisabled = mode === 'target' ? !canConfirm : local.pending;
     actionBlock = `
       ${hint && mode !== 'hold' ? `<div class="shv2-hint">${esc(hint)}</div>` : ''}
-      ${holdBox}${selection}
+      ${holdBox}${ask ? `<div class="shv2-ask">${esc(ask)}</div>` : ''}
       <div class="shv2-actions">
         <button type="button" class="shv2-primary${local.holding ? ' holding' : ''}" data-shv2-primary="${mode}"
-          ${primaryDisabled ? 'disabled' : ''}>${esc(primaryLabel(current, local))}</button>
+          ${primaryDisabled ? 'disabled' : ''} ${mode === 'target' && !count && !local.pending ? 'hidden' : ''}>${esc(primaryLabel(current, local, picked))}</button>
+        ${count && !local.pending ? '<button type="button" class="shv2-clear" data-shv2-clear aria-label="Bỏ chọn" title="Bỏ chọn">×</button>' : ''}
         ${
           current.canSkip
             ? `<button type="button" class="shv2-secondary" data-shv2-skip="${current.skillId}" ${local.pending || local.holding ? 'disabled' : ''}>Bỏ qua</button>`
@@ -330,10 +328,10 @@ export function renderSkillHudV2(
     <div class="shv2-body">
       ${items.length ? `<div class="shv2-tiles${items.length === 1 ? ' single' : ''}" role="group" aria-label="Kỹ năng vai trò">${tiles}</div>` : ''}
       ${actionBlock}
-      ${local.notice ? `<div class="shv2-notice ${local.notice.kind}" role="status">${esc(local.notice.text)}</div>` : ''}
+      ${local.notice && !(local.notice.kind === 'ok' && current?.skillId === 'wolf_attack' && hint) ? `<div class="shv2-notice ${local.notice.kind}" role="status">${esc(local.notice.text)}</div>` : ''}
       <div class="shv2-journal">
         <button type="button" class="shv2-journal-toggle" data-shv2-journal aria-expanded="${local.journalOpen}">
-          <span>▣ Nhật ký riêng</span>
+          <span>📜 Nhật ký riêng</span>
           <span class="shv2-journal-right"><span class="shv2-count${newCount ? ' new' : ''}">${newCount ? '+' + newCount : journal.length}</span>${local.journalOpen ? '⌃' : '⌄'}</span>
         </button>
         ${

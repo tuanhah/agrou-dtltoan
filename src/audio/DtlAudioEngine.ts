@@ -187,6 +187,8 @@ export class DtlAudioEngine {
   private prefs: DtlAudioPreferences = loadPrefs();
   private mood: DtlMusicMood = 'silent';
   private voiceDucked = false;
+  private narration: AudioBufferSourceNode | null = null;
+  private voiceFiles = new Map<string, Promise<AudioBuffer | null>>();
   private tabHidden = false;
   private unlocked = false;
   private unlockBound = false;
@@ -194,6 +196,8 @@ export class DtlAudioEngine {
 
   private bgmTimer: number | null = null;
   private bgmStep = 0;
+  /** Goes up with every stop, so that a line still loading stays silent. */
+  private voiceTurn = 0;
   private lastCueTime = new Map<string, number>();
   private recentCues: string[] = [];
   private totalPlayedCount = 0;
@@ -450,9 +454,54 @@ export class DtlAudioEngine {
       this.mood !== 'silent' && this.mood !== 'victory' && this.mood !== 'defeat'
         ? MOOD_PATTERNS[this.mood]
         : null;
-    const duck = this.voiceDucked ? 0.34 : 1;
+    const duck = this.voiceDucked || this.narration ? 0.34 : 1;
     const targetBgm = active && pat ? this.prefs.musicVolume * pat.level * duck : 0.0001;
-    this.bgmGain.gain.setTargetAtTime(Math.max(0.0001, targetBgm), now, this.voiceDucked ? 0.2 : 0.6);
+    this.bgmGain.gain.setTargetAtTime(Math.max(0.0001, targetBgm), now, duck < 1 ? 0.2 : 0.6);
+  }
+
+  /** Loads a spoken line ahead of time; null when it cannot be loaded. */
+  public preloadVoice(url: string): Promise<AudioBuffer | null> {
+    const ctx = this.ensureContext();
+    if (!ctx) return Promise.resolve(null);
+    let file = this.voiceFiles.get(url);
+    if (!file) {
+      file = fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).catch(() => {
+        this.voiceFiles.delete(url);
+        return null;
+      });
+      this.voiceFiles.set(url, file);
+    }
+    return file;
+  }
+
+  /** Speaks a recorded line over softer music; done when it ends, or at once if nothing can be heard. */
+  public async playVoice(url: string): Promise<void> {
+    if (this.prefs.muted || !this.unlocked) return;
+    const turn = this.voiceTurn;
+    const buffer = await this.preloadVoice(url);
+    // Stopped while the file was still loading
+    if (turn !== this.voiceTurn) return;
+    if (!buffer || !this.ctx || !this.sfxGain) return;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.sfxGain);
+    this.narration = source;
+    this.applyMixerGains();
+    this.recentCues.push(`voice:${url.split('/').pop()}`);
+    if (this.recentCues.length > 40) this.recentCues.shift();
+    await new Promise<void>((done) => {
+      source.onended = () => done();
+      // A sleeping sound device never reports the end
+      window.setTimeout(done, buffer.duration * 1000 + 600);
+      source.start();
+    });
+    if (this.narration === source) this.narration = null;
+    this.applyMixerGains();
+  }
+
+  public stopVoice(): void {
+    this.voiceTurn += 1;
+    this.narration?.stop();
   }
 
   private notifyListeners(): void {

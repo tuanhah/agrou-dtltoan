@@ -90,7 +90,7 @@ export function mountWerewolfRoleUI(
       <button type="button" class="gh-role-art" id="ww-hud-role-card-btn" aria-label="Mở hướng dẫn vai của bạn">
         <img src="${faceDown ? CARD_BACK_IMAGE : getRoleIntroCardUrl(view.selfRole)}" alt="" /></button>
       <div class="gh-role-text">
-        <b>${esc(name)}${faceDown ? '' : ` · <i class="ww-hud-role-name">${def.nameVi}</i>`}</b>
+        <b>${esc(name)}${faceDown ? '' : `<u> · </u><i class="ww-hud-role-name">${def.nameVi}</i>`}</b>
         <small>${faceDown ? 'Vai đang được giấu' : tags.length ? tags.join(' · ') : 'Vai riêng của bạn'}</small>
         <span><button type="button" class="gh-link" id="ww-hud-info">Xem kỹ năng ›</button>
           <button type="button" class="gh-link" id="ww-hud-flip" title="Giấu hoặc mở lá bài">${faceDown ? 'Mở' : 'Giấu'}</button></span>

@@ -14,6 +14,7 @@ export interface StoredRoom {
   maxPlayers: number;
   deck: import('../../shared/roleDeck.mjs').RoleDeck | null;
   timings: import('../../shared/phaseTimings.mjs').PhaseTimings;
+  rules: import('../../shared/roomRules.mjs').RoomRules;
   hostUserId: string;
   hostPublicId: string;
   hostName: string;
@@ -371,7 +372,7 @@ export class RoomHub {
       room.hostId = stored.hostPublicId;
       this.system(room, `${stored.hostName} là chủ phòng mới.`, now);
     }
-    const key = JSON.stringify([stored.deck, stored.timings, stored.maxPlayers]);
+    const key = JSON.stringify([stored.deck, stored.timings, stored.maxPlayers, stored.rules]);
     if (room.settingsKey && room.settingsKey !== key && !room.match) {
       room.ready.clear();
       this.system(room, 'Chủ phòng vừa đổi cài đặt. Mọi người hãy sẵn sàng lại.', now);
@@ -447,7 +448,7 @@ export class RoomHub {
     room.match = new OnlineMatch(
       `${room.code}_${now.toString(36)}_${room.matchSeq}`,
       players,
-      { timings: stored.timings, deck: stored.deck },
+      { timings: stored.timings, deck: stored.deck, rules: stored.rules },
       { judgment: (ev) => this.broadcast(room, { t: 'judgment', ev, now: this.now() }) },
       now,
       this.options.rng
@@ -478,8 +479,8 @@ export class RoomHub {
       matchKey,
       scoreboard.entries.map((entry) => ({
         publicId: entry.playerId,
-        won: entry.won,
-        isMvp: entry.isMvp,
+        won: entry.won && !match.hasForfeited(entry.playerId),
+        isMvp: entry.isMvp && !match.hasForfeited(entry.playerId),
         score: entry.score,
       })),
       now
@@ -489,7 +490,9 @@ export class RoomHub {
     if (!record) return;
     try {
       this.store.recordMatch?.({
-        ...record, matchId: matchKey, roomName: stored?.name ?? room.code, mode: stored?.mode ?? '',
+        ...record,
+        players: record.players.map((p) => (match.hasForfeited(p.playerId) ? { ...p, won: false, isMvp: false } : p)),
+        matchId: matchKey, roomName: stored?.name ?? room.code, mode: stored?.mode ?? '',
         startedAt: room.matchStartedAt, endedAt: now,
       });
     } catch (err) {
@@ -501,7 +504,7 @@ export class RoomHub {
   private advance(room: LiveRoom, now: number, commanded = true): void {
     const { match } = room;
     if (!match) return;
-    const moved = match.tick(now, (id) => room.clients.has(id));
+    const moved = match.tick(now, (id) => room.clients.has(id), (id) => !room.known.has(id));
     this.settleMatchRewards(room, now);
     if (match.isFinished()) {
       this.endMatch(room);
@@ -543,7 +546,7 @@ export class RoomHub {
       isAlive,
       isEliminatedPlayer: match.engine.canUseGhostChannel(id),
     });
-    return { channel: c.channel, authorized: c.authorized, alive: isAlive, night: c.phase === 'night' };
+    return { channel: c.channel, authorized: c.authorized && (!isAlive || !match.soleSpeaker() || match.soleSpeaker() === id), alive: isAlive, night: c.phase === 'night' };
   }
 
   private onlineIds(room: LiveRoom, except: string): string[] {
@@ -635,6 +638,10 @@ export class RoomHub {
     const comm = this.commOf(room, client.id);
     const stored = this.store.rooms.get(room.code)?.players.find((p) => p.publicId === client.id);
     const tmp = String(rawTmp ?? '').slice(0, 60);
+    if (comm.alive && !comm.night && !comm.authorized) {
+      this.send(client, { t: 'chatFail', tmp, error: 'Hãy để người sắp rời làng nói lời cuối.' });
+      return;
+    }
     const r = room.chat.submitMessage({
       senderId: client.id,
       senderName: stored?.displayName ?? client.id,

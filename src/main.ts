@@ -5,9 +5,12 @@ import type { DtlRoomSummary, DtlUserProfile } from './auth/dtlAuthClient';
 import { CharacterPlayground } from './scenes/CharacterPlayground';
 import { PreloadScene } from './scenes/PreloadScene';
 import { mountDtlTitleScreen } from './ui/DtlTitleScreen';
+import { mountFullscreen } from './ui/Fullscreen';
 import { buildGameShell } from './ui/GameShell';
+import { TEXT_SIZE_EVENT, applyPlayerPrefs } from './ui/PlayerPrefs';
 import { PlaygroundUIController, mountPlaygroundUI } from './ui/PlaygroundUI';
 import { setRoomConfig } from './werewolf/RoomConfig';
+import './ui/wide-screen.css';
 // Last, so that it wins over the desktop rules
 import './ui/mobile.css';
 
@@ -30,6 +33,8 @@ let wantsBots = false;
 let currentSettings = { sound: !dtlAudio.isMuted(), reducedMotion: false };
 
 dtlAudio.init();
+// Names on the map are drawn once: their font has to be there before the game starts
+void document.fonts?.load('800 16px "DTL UI"', 'Aạ');
 exposeForDev('__DTL_AUDIO__', dtlAudio);
 
 const portraitMediaQuery =
@@ -160,6 +165,21 @@ function openWantedBots(): void {
   playgroundUI.openBotSetup();
 }
 
+window.addEventListener(TEXT_SIZE_EVENT, () => activeScene?.updateCameraViewport());
+applyPlayerPrefs();
+
+/** Out of the village: nothing of it moves, listens or sounds any more. */
+function leaveVillage(): void {
+  inActiveGame = false;
+  playgroundUI?.onLeaveMatch();
+  if (activeScene) {
+    activeScene.worldEnv.ambientAudio.setPaused(true);
+    if (activeScene.input.keyboard) activeScene.input.keyboard.enabled = false;
+  }
+  phaserGame?.loop.sleep();
+  appEl.classList.add('hidden');
+}
+
 const titleController = mountDtlTitleScreen({
   onEnterGame: (user, room) => {
     setRoomConfig(room);
@@ -170,6 +190,7 @@ const titleController = mountDtlTitleScreen({
     bootGameIfNeeded();
     phaserGame?.loop.wake();
     if (activeScene) {
+      activeScene.worldEnv.ambientAudio.setPaused(false);
       applyUserToScene(activeScene, user);
       playgroundUI?.enterRoom(pendingRoom);
       openWantedBots();
@@ -181,13 +202,7 @@ const titleController = mountDtlTitleScreen({
   },
   onReturnToLobby: (user) => {
     pendingUser = user;
-    inActiveGame = false;
-    playgroundUI?.onLeaveMatch();
-    if (activeScene?.input.keyboard) {
-      activeScene.input.keyboard.enabled = false;
-    }
-    phaserGame?.loop.sleep();
-    appEl.classList.add('hidden');
+    leaveVillage();
   },
   onUserUpdated: (user) => {
     pendingUser = user;
@@ -197,13 +212,7 @@ const titleController = mountDtlTitleScreen({
   },
   onLoggedOut: () => {
     pendingUser = null;
-    inActiveGame = false;
-    playgroundUI?.onLeaveMatch();
-    if (activeScene?.input.keyboard) {
-      activeScene.input.keyboard.enabled = false;
-    }
-    phaserGame?.loop.sleep();
-    appEl.classList.add('hidden');
+    leaveVillage();
   },
   onSettingsChanged: (settings) => {
     currentSettings = { ...settings };
@@ -214,6 +223,8 @@ const titleController = mountDtlTitleScreen({
     }
   },
 });
+
+mountFullscreen((text) => titleController.toast(text));
 
 window.addEventListener('playground-ready', (ev) => {
   const detail = (ev as CustomEvent<{ scene: CharacterPlayground }>).detail;

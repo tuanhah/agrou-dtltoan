@@ -8,7 +8,7 @@ import { Player, act, api, connect, openInRoom, register, say } from './helpers/
  */
 const BASE = `http://localhost:${process.env.PLAYWRIGHT_PORT || 5193}`;
 const NAMES = ['Toàn', 'Linh', 'Minh', 'An', 'Vy', 'Nam', 'Hà', 'Khoa', 'Lan', 'Huy', 'Mai', 'Dũng'];
-const SIZES = [[1920, 1080], [1600, 900], [1366, 768], [1280, 720], [1024, 768], [844, 390], [667, 375]];
+const SIZES = [[2515, 1278], [1920, 1080], [1600, 900], [1366, 768], [1280, 720], [1024, 768], [844, 390], [667, 375]];
 
 /** Nothing may stick out of the window, overlap another panel, or squash the map. */
 async function checkLayout(page: Page): Promise<string[]> {
@@ -19,6 +19,8 @@ async function checkLayout(page: Page): Promise<string[]> {
       const r = el?.getBoundingClientRect();
       return el && r && r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' ? { el, r } : null;
     };
+    // On computers the map fills the window behind the panels: there they may not cover a bench instead
+    const full = innerWidth > 1000 && innerHeight > 560;
     const parts = ['.gh-header', '.gh-viewport', '.gh-dock', '.gh-roster', '.vhud-board', '.cv-chat-panel'];
     const boxes = parts.map((sel) => ({ sel, box: shown(sel) })).filter((x) => x.box);
     for (const { sel, box } of boxes) {
@@ -28,6 +30,7 @@ async function checkLayout(page: Page): Promise<string[]> {
       if (sel !== '.gh-viewport' && box!.el.scrollWidth > box!.el.clientWidth + 1) out.push(`${sel} content wider than the panel`);
     }
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      if (full && [boxes[i].sel, boxes[j].sel].includes('.gh-viewport')) continue;
       const [a, b] = [boxes[i].box!.r, boxes[j].box!.r];
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) out.push(`${boxes[i].sel} overlaps ${boxes[j].sel}`);
     }
@@ -38,15 +41,37 @@ async function checkLayout(page: Page): Promise<string[]> {
       const r = el.getBoundingClientRect();
       if (!r.width || el.closest('.gh-emote-box, .shv2-journal')) continue;
       const part = el.closest('.gh-dock > div, .gh-header > div') as HTMLElement;
-      const slot = part.getBoundingClientRect();
+      // On phones the button that acts floats in the middle: the window is its slot
+      const row = el.closest('.shv2-actions, .vhud-action-row');
+      const floats = Boolean(row && getComputedStyle(row).position === 'fixed');
+      const slot = floats ? new DOMRect(0, 0, innerWidth, innerHeight) : part.getBoundingClientRect();
       if (r.left < slot.left - 2 || r.right > slot.right + 2) out.push(`${el.id || el.className || el.textContent} leaves its slot`);
       if (el.closest('.gh-dock') && (r.top < dock.top - 1 || r.bottom > dock.bottom + 1)) out.push(`${el.id || el.className || el.textContent} leaves the dock`);
     }
     const canvas = document.querySelector('#game-container canvas')!;
     const c = canvas.getBoundingClientRect();
+    if (full) {
+      if (c.left > 1 || c.top > 1 || c.bottom < innerHeight - 1 || c.right < (shown('.gh-sidebar')?.r.left ?? innerWidth) - 1) out.push('the map does not fill the window');
+      const scene = (window as any).__PLAYGROUND_SCENE__;
+      const view = scene.cameras.main.worldView;
+      for (const s of scene.seatManager.getSeats()) {
+        const x = c.left + ((s.x - view.x) / view.width) * c.width;
+        const y = c.top + ((s.y - view.y) / view.height) * c.height;
+        const hit = boxes.find(({ sel, box }) => sel !== '.gh-viewport' && x > box!.r.left - 30 && x < box!.r.right + 10 && y > box!.r.top - 10 && y < box!.r.bottom + 10);
+        if (hit) out.push(`${hit.sel} covers ${s.seatId}`);
+      }
+    }
     if (Math.abs(c.width / c.height - 1672 / 941) > 0.03) out.push(`map ratio ${c.width}x${c.height}`);
     return out;
   });
+}
+
+/** The player list and the chat are closed until their buttons are pressed. */
+async function openWindows(page: Page) {
+  for (const id of ['#gh-open-roster', '#gh-open-chat']) {
+    const button = page.locator(id);
+    if ((await button.getAttribute('aria-expanded')) === 'false' && (await button.isEnabled())) await button.click();
+  }
 }
 
 /** Twelve accounts in one room; the first one is in the browser. */
@@ -58,7 +83,7 @@ async function fullRoom(page: Page) {
   const players: Player[] = [];
   for (const n of NAMES) players.push(await register(BASE, n));
   const [me, ...rest] = players;
-  const quick = { cupid: 5, seer: 9, guard: 5, werewolves: 5, white_wolf: 5, witch: 5, pied_piper: 5, election: 15, discussion: 15, vote: 15, hunter: 5, chief: 5 };
+  const quick = { cupid: 5, seer: 9, guard: 5, werewolves: 5, white_wolf: 5, witch: 5, pied_piper: 5, election: 45, discussion: 15, vote: 15, hunter: 5, chief: 5 };
   const { room } = await api(BASE, me, '/api/rooms', { name: 'Làng Ánh Lửa', maxPlayers: 12, timings: quick, deck: { werewolf: 5, seer: 1, guard: 1, witch: 1 } });
   const code = room.code as string;
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -66,10 +91,15 @@ async function fullRoom(page: Page) {
   await expect(page.locator('#gh-room-code')).toContainText(code, { timeout: 40_000 });
 
   const problems: string[] = [];
-  const sweep = async (label: string) => {
-    for (const [width, height] of SIZES) {
+  const sweep = async (label: string, sizes = SIZES) => {
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
+      // Computers open the player list and the chat as windows: measure with both on screen
+      if (width > 1000 && height > 560) await openWindows(page);
       await page.waitForTimeout(200);
+      // Seats are measured from the drawn picture: let the new size be drawn first, however slow the computer is
+      const drawn = await page.evaluate(() => (window as any).__PLAYGROUND_SCENE__.game.loop.frame);
+      await page.waitForFunction((from) => (window as any).__PLAYGROUND_SCENE__.game.loop.frame > from + 2, drawn);
       const found = [...(await checkLayout(page)), ...(height <= 520 ? await phoneProblems(page) : [])];
       for (const p of found) problems.push(`${label} ${width}x${height}: ${p}`);
       await page.screenshot({ path: `test-results/${label}-${width}.png` });
@@ -93,6 +123,9 @@ test('lobby of 12: chat, ready, start button, layout at every size', async ({ pa
   await expect(page.locator('[data-act=start]')).toBeDisabled();
   await expect(page.locator('#dev-tools, #btn-open-bots, #hud-panel')).toHaveCount(0);
   await fill();
+  await expect(page.locator('.gh-roster')).toBeHidden();
+  await expect(page.locator('#cv-chat-panel')).toBeHidden();
+  await openWindows(page);
   say(rest[0], { t: 'chat', text: 'Mọi người sẵn sàng chưa? <b>x</b>', tmp: 'a' });
   await expect(page.locator('#cv-messages')).toContainText('Mọi người sẵn sàng chưa? <b>x</b>');
   await page.fill('#cv-input', 'Mình sẵn sàng rồi!');
@@ -147,8 +180,11 @@ test('12 players: a whole match from start to result', async ({ page }) => {
         await expect(page.locator('#gh-phase-sub')).toHaveText('Bầu Trưởng Làng');
         await expect(page.locator('#vhud-title')).toHaveText('BẦU TRƯỞNG LÀNG');
         if (v.selfIsAlive) {
+          // The board names everybody only while the player list is open
+          await openWindows(page);
           await page.locator('.vhud-row:not([disabled])').first().click();
-          await sweep('vote');
+          // The vote lasts 45 seconds: without the largest window, which takes longest to draw
+          await sweep('vote', SIZES.slice(1));
           await page.click('#vhud-confirm-btn');
           await expect(page.locator('#vhud-own-choice')).toContainText('Phiếu của bạn: ', { timeout: 5000 });
         }

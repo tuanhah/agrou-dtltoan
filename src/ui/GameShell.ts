@@ -1,4 +1,5 @@
 import { getDtlIconPath } from '@/auth/dtlAuthClient';
+import { fullscreenButton } from './Fullscreen';
 import { gameIconButton } from './kit/kit';
 import { V2_WORLD_HEIGHT, V2_WORLD_WIDTH } from '@/world/VillageV2Layout';
 import './game-hud.css';
@@ -16,6 +17,9 @@ export interface GameShell {
 }
 
 const icon = (name: string) => `<img src="${getDtlIconPath(name as Parameters<typeof getDtlIconPath>[0])}" alt="" />`;
+
+const ROSTER_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><circle cx="7" cy="8" r="3.4"/><circle cx="7" cy="16" r="3.4"/><circle cx="7" cy="24" r="3.4"/><rect x="13" y="6" width="15" height="4" rx="2"/><rect x="13" y="14" width="15" height="4" rx="2"/><rect x="13" y="22" width="15" height="4" rx="2"/></g></svg>';
+const CHAT_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7 5h18a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H15l-7 6v-6H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z"/><g fill="#4a3220"><circle cx="10" cy="14" r="2"/><circle cx="16" cy="14" r="2"/><circle cx="22" cy="14" r="2"/></g></svg>';
 
 /** Builds the page frame and moves the game canvas into its map slot. */
 export function buildGameShell(app: HTMLElement, canvasHost: HTMLElement): GameShell {
@@ -44,11 +48,12 @@ export function buildGameShell(app: HTMLElement, canvasHost: HTMLElement): GameS
       </div>
       <div class="gh-header-right">
         <span class="gh-count"><i class="gh-dot" id="gh-link-dot"></i><span id="gh-count"></span></span>
-        <button type="button" class="gh-toggle" id="gh-open-roster" aria-expanded="false">Người chơi</button>
-        <button type="button" class="gh-toggle" id="gh-open-chat" aria-expanded="false">Chat<span class="gh-unread" id="gh-unread" hidden></span></button>
+        <button type="button" class="gh-toggle" id="gh-open-roster" aria-expanded="false" aria-label="Người chơi" title="Người chơi">${ROSTER_ICON}<span>Người chơi</span></button>
+        <button type="button" class="gh-toggle" id="gh-open-chat" aria-expanded="false" aria-label="Trò chuyện" title="Trò chuyện">${CHAT_ICON}<span>Chat</span><span class="gh-unread" id="gh-unread" hidden></span></button>
         ${gameIconButton({ label: 'Sổ suy luận (N)', tile: 'journal', className: 'gh-icon', attrs: 'id="gh-journal" hidden aria-pressed="false"' })}
         ${gameIconButton({ label: 'Bạn bè', tile: 'friends', className: 'gh-icon', attrs: 'id="gh-friends"' })}
         ${gameIconButton({ label: 'Cẩm nang', tile: 'guide', className: 'gh-icon', attrs: 'id="gh-guide"' })}
+        ${fullscreenButton('gh-icon')}
         <button type="button" id="gh-settings" class="gh-icon" aria-label="Cài đặt" title="Cài đặt">${icon('settings')}</button>
         <button type="button" id="gh-leave" class="gh-icon" aria-label="Rời phòng" title="Rời phòng">${icon('logout')}</button>
       </div>

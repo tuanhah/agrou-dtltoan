@@ -110,11 +110,13 @@ export function mountPlayerMenu(scene: CharacterPlayground, deps: {
 
   /** Beside the player, on the side with more room, always whole on the screen. */
   const place = () => {
-    const { offsetWidth: w, offsetHeight: h } = el;
+    // Large windows zoom the menu: its own size and place count in zoomed pixels
+    const zoom = el.currentCSSZoom ?? 1;
+    const [w, h] = [el.offsetWidth * zoom, el.offsetHeight * zoom];
     const right = anchor.x < window.innerWidth * 0.6 && anchor.x + 34 + w <= window.innerWidth - EDGE;
     const x = right ? anchor.x + 34 : anchor.x - 34 - w;
-    el.style.left = `${Math.max(EDGE, Math.min(window.innerWidth - w - EDGE, x))}px`;
-    el.style.top = `${Math.max(EDGE, Math.min(window.innerHeight - h - EDGE, anchor.y - h / 2))}px`;
+    el.style.left = `${Math.max(EDGE, Math.min(window.innerWidth - w - EDGE, x)) / zoom}px`;
+    el.style.top = `${Math.max(EDGE, Math.min(window.innerHeight - h - EDGE, anchor.y - h / 2)) / zoom}px`;
   };
 
   const close = () => {

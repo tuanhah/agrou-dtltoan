@@ -1,5 +1,6 @@
 import type { PhaseTimings } from '../../shared/phaseTimings.mjs';
 import type { RoleDeck } from '../../shared/roleDeck.mjs';
+import type { RoomRules } from '../../shared/roomRules.mjs';
 import type { CommChannelId } from '../werewolf/ChatVoiceRuntime';
 import type { PublicJudgmentEvent } from '../werewolf/JudgmentRuntime';
 import type { StageId } from '../werewolf/PhaseSchedule';
@@ -34,6 +35,7 @@ export interface RoomSnapshot {
   micEnabled: boolean;
   timings: PhaseTimings;
   deck: RoleDeck | null;
+  rules: RoomRules;
   matchActive: boolean;
   revision: number;
   isHost: boolean;
@@ -45,7 +47,9 @@ export interface RoomSnapshot {
 export interface MatchSnapshot {
   view: ClientMatchStateView;
   /** Part of the match now being timed; null while voting (the vote has its own deadline). */
-  stage: { id: StageId | 'reveal' | 'over'; endsAtMs: number; seconds: number } | null;
+  stage: { id: StageId | 'reveal' | 'over'; endsAtMs: number; seconds: number; speakerId?: string } | null;
+  /** Living people who want to vote now, while the village talks; null in every other phase. */
+  ready: { count: number; needed: number; mine: boolean } | null;
 }
 
 /** What a lobby player shows to the others. */
@@ -70,6 +74,7 @@ export type MatchCommand =
   | { cmd: 'skip'; action: RoleActionType }
   | { cmd: 'vote'; target: string }
   | { cmd: 'withdraw' }
+  | { cmd: 'readyToVote'; on: boolean }
   | { cmd: 'hunter'; target: string | null }
   | { cmd: 'chief'; target: string | null };
 

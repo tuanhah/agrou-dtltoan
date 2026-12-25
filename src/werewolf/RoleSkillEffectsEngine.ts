@@ -1,3 +1,6 @@
+import { MAP_TEXT } from '@/effects/mapText';
+import { PressArea } from '@/effects/PressArea';
+import { safeColours } from '@/ui/PlayerPrefs';
 import Phaser from 'phaser';
 import { RoleEffectsAudio } from '@/audio/RoleEffectsAudio';
 import { Character } from '@/characters/Character';
@@ -59,12 +62,15 @@ interface ActiveSkillInstance {
 interface TargetHighlightHandle {
   character: Character;
   ringGfx: Phaser.GameObjects.Graphics;
-  hitZone: Phaser.GameObjects.Zone;
+  hitZone: PressArea;
   badge?: Phaser.GameObjects.Text;
   isSelected: boolean;
   isRecommended: boolean;
   isBlocked: boolean;
 }
+
+/** Ring under a person who can be picked: blocked, picked, suggested, any other. The safe set also differs in brightness. */
+const RING_COLOURS = { usual: [0xef4444, 0xfacc15, 0x4ade80, 0x38bdf8], safe: [0x7a4a00, 0xffffff, 0xf0e442, 0x56b4e9] } as const;
 
 const MAX_ACTIVE_EFFECTS = 16;
 
@@ -350,28 +356,18 @@ export class RoleSkillEffectsEngine {
       const ringGfx = this.scene.add.graphics();
       ringGfx.setDepth(entry.character.depth - 4);
 
-      const hitZone = this.scene.add
-        .zone(entry.character.x, entry.character.y - 48, 76, 112)
-        .setOrigin(0.5, 0.5)
-        .setDepth(ENV_DEPTH.WORLD_UI + 60)
-        .setInteractive({ useHandCursor: !entry.isBlocked });
-
-      hitZone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-        // Ignore presses that land on HUD panels covering the canvas (no click-through).
-        const domTarget = pointer.event?.target;
-        if (domTarget && domTarget !== this.scene.game.canvas) return;
-        onSelect(entry.character.playerId);
-      });
+      const hitZone = new PressArea(this.scene, entry.character, { width: 80, height: 136, up: 36, depth: ENV_DEPTH.WORLD_UI + 60 }, () => onSelect(entry.character.playerId));
+      hitZone.setClickable(!entry.isBlocked);
 
       let badge: Phaser.GameObjects.Text | undefined;
       if (entry.label) {
         badge = this.scene.add
           .text(entry.character.x, entry.character.y + 18, entry.label, {
-            fontFamily: 'Inter, system-ui, sans-serif',
-            fontSize: '10px',
+            ...MAP_TEXT,
+            fontSize: '11.5px',
             fontStyle: 'bold',
-            color: entry.isBlocked ? '#fca5a5' : entry.isSelected ? '#fef08a' : '#e0f2fe',
-            backgroundColor: 'rgba(15, 23, 42, 0.86)',
+            color: entry.isBlocked ? '#fca5a5' : entry.isSelected ? '#ffe08a' : '#fff0cf',
+            backgroundColor: 'rgba(43, 31, 20, 0.92)',
             padding: { x: 5, y: 2 },
           })
           .setOrigin(0.5, 0)
@@ -449,21 +445,16 @@ export class RoleSkillEffectsEngine {
       const pulse = this.reducedMotion ? 1 : 1 + Math.sin(this.highlightClockMs * 0.007) * 0.06;
       for (const h of this.targetHighlights) {
         if (!h.character.active) continue;
-        h.hitZone.setPosition(h.character.x, h.character.y - 48);
+        h.hitZone.place(h.character);
         h.badge?.setPosition(h.character.x, h.character.y + 18);
         h.ringGfx.clear();
         h.ringGfx.setDepth(h.character.depth - 4);
-        const color = h.isBlocked
-          ? 0xef4444
-          : h.isSelected
-            ? 0xfacc15
-            : h.isRecommended
-              ? 0x4ade80
-              : 0x38bdf8;
+        const [blocked, picked, suggested, other] = safeColours() ? RING_COLOURS.safe : RING_COLOURS.usual;
+        const color = h.isBlocked ? blocked : h.isSelected ? picked : h.isRecommended ? suggested : other;
         const alpha = h.isSelected ? 0.95 : h.isBlocked ? 0.55 : 0.78;
         h.ringGfx.fillStyle(color, h.isSelected ? 0.24 : 0.12);
         h.ringGfx.fillEllipse(h.character.x, h.character.y + 2, 74 * pulse, 27 * pulse);
-        h.ringGfx.lineStyle(h.isSelected ? 3 : 2.2, color, alpha);
+        h.ringGfx.lineStyle(h.isSelected ? (safeColours() ? 5 : 3) : 2.2, color, alpha);
         h.ringGfx.strokeEllipse(h.character.x, h.character.y + 2, 78 * pulse, 29 * pulse);
       }
     }
@@ -1108,7 +1099,7 @@ export class RoleSkillEffectsEngine {
           : '#bae6fd';
     const label = this.scene.add
       .text(0, 0, text, {
-        fontFamily: 'Inter, system-ui, sans-serif',
+        ...MAP_TEXT,
         fontSize: '12px',
         fontStyle: 'bold',
         color: '#f8fafc',

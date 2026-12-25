@@ -21,7 +21,10 @@ import {
   suggestedDeck,
 } from '../../shared/roleDeck.mjs';
 import { ROLE_DEFINITIONS, RoleId } from '@/werewolf/RoleDefinitions';
+import { normalizeRules } from '../../shared/roomRules.mjs';
+import { readRoomRules, roomRulesHtml } from './RoomRules';
 import './room-settings.css';
+import './match-extras.css';
 
 export type RoomSettingsMode = { kind: 'create'; name: string } | { kind: 'edit'; room: DtlRoomSummary };
 
@@ -151,6 +154,7 @@ export function roomSettingsHtml(mode: RoomSettingsMode): string {
               <div class="rs-tabs" role="tablist">
                 <button type="button" role="tab" data-rs-tab="roles" aria-selected="true" aria-controls="rs-tab-roles">VAI TRÒ</button>
                 <button type="button" role="tab" data-rs-tab="times" aria-selected="false" aria-controls="rs-tab-times">THỜI GIAN</button>
+                <button type="button" role="tab" data-rs-tab="rules" aria-selected="false" aria-controls="rs-tab-rules">LUẬT CHƠI</button>
               </div>
               <button type="button" class="rs-suggest" id="rs-suggest" data-rs-for="roles" ${off}>Dùng đội hình gợi ý</button>
               <div class="rs-presets" data-rs-for="times" hidden role="group" aria-label="Chế độ thời gian">${(Object.keys(PRESET_LABELS) as TimingPresetId[])
@@ -160,6 +164,10 @@ export function roomSettingsHtml(mode: RoomSettingsMode): string {
             <div class="rs-roles" id="rs-tab-roles" role="tabpanel" data-rs-for="roles">
               <div class="rs-cards">${CARD_ORDER.map((id) => cardHtml(id, locked)).join('')}</div>
               <p class="rs-deck" id="rs-deck" role="status"></p>
+            </div>
+            <div class="rs-rules" id="rs-tab-rules" role="tabpanel" data-rs-for="rules" hidden>
+              <p>Tắt hết là luật thường. Người mới nên bật “Đêm đầu yên bình” và “Lật vai người chết”.</p>
+              ${roomRulesHtml(normalizeRules(room?.rules), locked)}
             </div>
             <div class="rs-cols" id="rs-tab-times" role="tabpanel" data-rs-for="times" hidden>
               <div class="rs-col"><h3 class="night">${MOON}BAN ĐÊM</h3>${rows(NIGHT)}</div>
@@ -367,6 +375,7 @@ export function bindRoomSettings(
       name,
       maxPlayers: Number(maxEl.value),
       deck: picked,
+      rules: readRoomRules(dialog),
       isPrivate: privateEl.checked,
       password: privateEl.checked ? passwordEl.value : '',
       timings: { ...timings },

@@ -1,5 +1,6 @@
 import './cinematics.css';
 import { dtlAudio } from '@/audio/DtlAudioEngine';
+import { narrator, narratorLines } from '@/audio/Narrator';
 import { exposeForDev } from '@/dev/devMode';
 import type { ClientMatchEngine } from '@/online/ClientMatchEngine';
 import type { RoomNetwork } from '@/online/RoomNetwork';
@@ -121,6 +122,7 @@ export function mountCinematics(mapUi: HTMLElement, scene: CharacterPlayground, 
   el.hidden = true;
   mapUi.append(el);
   let seen: Seen | null = null;
+  let heard: Seen | null = null;
   let current: Shot | null = null;
   let waiting: { shot: Shot; at: number } | null = null;
   let timer = 0;
@@ -165,7 +167,7 @@ export function mountCinematics(mapUi: HTMLElement, scene: CharacterPlayground, 
         : `<img src="${shot.art}" alt="" />`;
     el.innerHTML = `<div class="cine-light"></div>${shot.scene === 'end' && !still ? `<div class="cine-petals">${'<i></i>'.repeat(14)}</div>` : ''}
       <div class="cine-card" role="status">${picture}<div><strong>${escapeHtml(shot.title)}</strong><p>${escapeHtml(shot.text)}</p></div></div>
-      <button type="button" class="k-btn small cine-skip">Bỏ qua</button>`;
+      ${holds(shot) ? '<button type="button" class="k-btn small cine-skip">Bỏ qua</button>' : ''}`;
     el.hidden = false;
     if (!still) camera(shot);
     if (shot.scene === 'night') dtlAudio.playPhase('village_bell');
@@ -179,8 +181,16 @@ export function mountCinematics(mapUi: HTMLElement, scene: CharacterPlayground, 
     const view = deps.engine.getClientView(deps.getViewer());
     const now = look(view, deps.getStage());
     const shot = shotFor(seen, now, view);
-    if (seen && seen.match !== now.match && now.phase === 'LOBBY') clear();
+    if (seen && seen.phase !== 'LOBBY' && now.phase === 'LOBBY') {
+      clear();
+      narrator.stop();
+    }
     seen = now;
+    // The narrator waits for the end of an execution, then speaks about what came after it
+    if (!scene.judgmentScene.isActive()) {
+      narrator.say(narratorLines(heard, now, view));
+      heard = now;
+    }
     if (shot) waiting = cinematicsWanted() && !document.hidden ? { shot, at: Date.now() } : null;
     if (!waiting) return;
     // The execution scene has the stage first
@@ -196,6 +206,11 @@ export function mountCinematics(mapUi: HTMLElement, scene: CharacterPlayground, 
   el.addEventListener('click', (e) => {
     if ((e.target as Element).closest('.cine-skip')) stop();
   });
+  // The short titles between two turns make way at the first touch: it is already meant for the game below.
+  // On release, so that the touch itself still lands on what was seen.
+  window.addEventListener('pointerup', () => {
+    if (current && !holds(current)) stop();
+  });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') stop();
   });
@@ -206,6 +221,8 @@ export function mountCinematics(mapUi: HTMLElement, scene: CharacterPlayground, 
     reset: () => {
       waiting = null;
       seen = null;
+      heard = null;
+      narrator.stop();
       clear();
     },
   };

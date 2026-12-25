@@ -126,13 +126,13 @@ test('push-to-talk, single players, hearing, quality, leaving', async () => {
   await b.keyboard.up('KeyV');
   await expect.poll(() => heard(a), { timeout: 10_000 }).toEqual([]);
 
-  // The panel stands beside the map, never on it
+  // The panel takes the place of the side column and never moves the map
   const mapBefore = await a.locator('.gh-map').boundingBox();
   await a.click('#cv-btn-sound');
   await expect(a.locator('.vp-player')).toHaveCount(1);
   expect(await a.locator('.gh-map').boundingBox()).toEqual(mapBefore);
-  const [panel, map] = [await a.locator('.vp').boundingBox(), await a.locator('.gh-map').boundingBox()];
-  expect(panel!.x).toBeGreaterThanOrEqual(map!.x + map!.width);
+  const panel = await a.locator('.vp').boundingBox();
+  expect(panel!.x).toBeGreaterThan(a.viewportSize()!.width / 2);
   await expect(a.locator('#vp-quality')).toContainText('trễ', { timeout: 10_000 });
   const element = () => a.evaluate(() => {
     const [v] = [...(window as any).__VOICE_LINK__.voices.values()];

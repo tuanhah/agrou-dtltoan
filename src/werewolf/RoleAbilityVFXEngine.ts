@@ -1,3 +1,4 @@
+import { MAP_TEXT } from '@/effects/mapText';
 import Phaser from 'phaser';
 import { SoundFXManager } from '@/audio/SoundFXManager';
 import { Character } from '@/characters/Character';
@@ -904,7 +905,7 @@ export class RoleAbilityVFXEngine {
     const container = this.scene.add.container(target.x, target.y - 148).setDepth(9200);
     const label = this.scene.add
       .text(0, 0, text, {
-        fontFamily: 'Inter, system-ui, sans-serif',
+        ...MAP_TEXT,
         fontSize: '12px',
         fontStyle: 'bold',
         color,

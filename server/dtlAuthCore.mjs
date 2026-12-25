@@ -2,8 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { ROOM_PLAYERS, normalizeTimings } from '../shared/phaseTimings.mjs';
-import { deckProblem, normalizeDeck } from '../shared/roleDeck.mjs';
+import { ROOM_PLAYERS } from '../shared/phaseTimings.mjs';
+import { ROOM_MAP_IDS, checkRoomSettings } from './roomSettings.mjs';
 import { AdminApi, liveAnnouncements } from './adminApi.mjs';
 import { Vouchers } from './vouchers.mjs';
 import { Social } from './social.mjs';
@@ -36,7 +36,6 @@ export const DTL_TOPUP_PACKAGES = Object.freeze([
 ]);
 
 /** Maps a room may use. The game has one village map. */
-export const ROOM_MAP_IDS = Object.freeze(['lang_anh_lua']);
 
 export const DTL_OWNED_GAME_AVATARS = Object.freeze(['male', 'female']);
 
@@ -1004,6 +1003,7 @@ export class DtlAuthStore {
       micEnabled: room.micEnabled,
       timings: room.timings,
       deck: room.deck,
+      rules: room.rules,
       matchActive: room.matchActive,
       revision: room.revision,
       isHost: room.hostUserId === viewerId,
@@ -1011,44 +1011,8 @@ export class DtlAuthStore {
   }
 
   /** Checks the settings of a new room, or of `current` when it is being edited. */
-  validateRoomSettings({ name, maxPlayers, deck, isPrivate, password, timings, mapId }, current = null) {
-    if (mapId !== undefined && mapId !== null && !ROOM_MAP_IDS.includes(mapId)) {
-      return { status: 400, error: 'Bản đồ không hợp lệ.' };
-    }
-    const cleanName = normalizeDisplayName(name);
-    if (Array.from(cleanName).length < 2 || Array.from(cleanName).length > 32) {
-      return { status: 400, error: 'Tên phòng phải từ 2–32 ký tự.' };
-    }
-    const cap = Number(maxPlayers);
-    if (!Number.isInteger(cap) || cap < ROOM_PLAYERS.min || cap > ROOM_PLAYERS.max) {
-      return { status: 400, error: `Số người tối đa phải từ ${ROOM_PLAYERS.min} đến ${ROOM_PLAYERS.max}.` };
-    }
-    if (current && cap < current.players.length) {
-      return { status: 400, error: `Phòng đang có ${current.players.length} người, không thể giảm xuống ${cap}.` };
-    }
-    const priv = Boolean(isPrivate);
-    const newPassword = String(password ?? '');
-    // Editing a room that is already private: an empty field keeps the old password
-    const keepPassword = priv && Boolean(current?.passwordHash) && newPassword === '';
-    if (priv && !keepPassword && newPassword.length < 4) {
-      return { status: 400, error: 'Phòng riêng tư cần mật khẩu ít nhất 4 ký tự.' };
-    }
-    // No deck means the suggested line-up for however many people play
-    const cleanDeck = deck ? normalizeDeck(deck) : null;
-    const problem = cleanDeck && deckProblem(cleanDeck, cap);
-    if (problem) return { status: 400, error: problem };
-    return {
-      settings: {
-        name: cleanName,
-        maxPlayers: cap,
-        mode: cleanDeck ? 'Tự chọn vai' : 'Cổ điển',
-        mapId: ROOM_MAP_IDS[0],
-        deck: cleanDeck,
-        isPrivate: priv,
-        passwordHash: !priv ? null : keepPassword ? current.passwordHash : hashPassword(newPassword),
-        timings: normalizeTimings(timings),
-      },
-    };
+  validateRoomSettings(input, current = null) {
+    return checkRoomSettings(input, current, { normalizeDisplayName, hashPassword });
   }
 
   createRoom(userId, input) {
@@ -1124,6 +1088,7 @@ export class DtlAuthStore {
         password: input.password,
         mapId: input.mapId,
         timings: input.timings ? { ...room.timings, ...input.timings } : room.timings,
+        rules: input.rules ?? room.rules,
       },
       room
     );

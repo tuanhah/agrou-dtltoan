@@ -94,7 +94,7 @@ const PAGES: Page[] = [
   },
   {
     title: 'Lá bài của bạn',
-    text: 'Đầu ván, mỗi người nhận một vai bí mật. Bấm lá bài nhỏ ở góc dưới để xem lại; úp bài khi có người đứng cạnh. Đừng để ai nhìn thấy!',
+    text: 'Đầu ván, mỗi người nhận một vai bí mật. Bấm lá bài nhỏ của bạn ở góc màn hình để xem lại; úp bài khi có người đứng cạnh. Đừng để ai nhìn thấy!',
     stage: `<button type="button" class="hb-card" aria-label="Lật bài"><span class="back"><img src="${T}/moon-crest.png" alt="" /></span><img class="front" src="${getRoleIntroCardUrl('seer')}" alt="Lá bài Tiên Tri" /></button><p class="hb-tip">Bấm để lật bài</p>`,
     done: 'Bạn là Tiên Tri! Mỗi đêm bạn soi được phe của một người.',
     setup: (stage, done) => stage.querySelector('.hb-card')!.addEventListener('click', (e) => {
@@ -104,7 +104,7 @@ const PAGES: Page[] = [
   },
   {
     title: 'Chọn mục tiêu ban đêm',
-    text: 'Khi đến lượt, vòng <b class="gold">vàng</b> hiện dưới những người chọn được. Bấm một người trên bản đồ hoặc trong danh sách, rồi bấm nút xác nhận. Chưa xác nhận thì vẫn đổi được.',
+    text: 'Khi đến lượt, vòng <b>xanh</b> hiện dưới những người chọn được. Bấm vào người hoặc tên của họ, vòng chuyển <b class="gold">vàng</b>, rồi bấm nút có tên người đó. Chưa xác nhận thì vẫn đổi được.',
     stage: `<div class="hb-row targets">${who(`${M}/chair_east.png`, 'An', 22, 'data-who')}${who(`${F}/chair_east.png`, 'Bình', 50, 'data-who')}${who(`${M}/chair_west.png`, 'Chi', 78, 'data-who')}</div>
       <div class="hb-bar"><img class="hb-skill" src="${getRoleIntroSkillIconUrl('seer')}" alt="" />${gameButton({ label: 'Soi', tone: 'gold', small: true, disabled: true, attrs: 'data-ok' })}</div>`,
     done: 'Kỹ năng đã dùng. Chỉ mình bạn thấy kết quả soi.',
@@ -112,7 +112,7 @@ const PAGES: Page[] = [
   },
   {
     title: 'Bỏ phiếu ban ngày',
-    text: 'Cả làng bàn bạc rồi bỏ phiếu. Bảng chỉ hiện <b>tổng số phiếu</b>, không bao giờ hiện ai bỏ cho ai. Phiếu của Trưởng Làng tính gấp đôi. Đồng phiếu thì xử theo luật của phòng.',
+    text: 'Cả làng bàn bạc rồi bỏ phiếu. Bảng chỉ hiện <b>tổng số phiếu</b>, không bao giờ hiện ai bỏ cho ai. Phiếu của Trưởng Làng tính gấp đôi. Hòa phiếu thì theo lựa chọn của Trưởng Làng; không có thì không ai bị treo cổ, hoặc bầu lại nếu phòng bật luật đó.',
     stage: `<div class="hb-row votes">${who(`${F}/chair_east.png`, 'Dung', 22, 'data-who data-n="2"')}${who(`${M}/chair_east.png`, 'Giang', 50, 'data-who data-n="1"')}${who(`${F}/chair_west.png`, 'Hà', 78, 'data-who data-n="1"')}</div>
       <div class="hb-bar">${gameButton({ label: 'Xác nhận phiếu', tone: 'gold', small: true, disabled: true, attrs: 'data-ok' })}</div>`,
     done: 'Phiếu đã vào hòm. Dùng Sổ suy luận (phím N) để ghi lại ai đáng ngờ.',

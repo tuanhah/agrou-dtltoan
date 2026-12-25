@@ -1,0 +1,6 @@
+Narrator lines, made offline with Piper (https://github.com/OHF-Voice/piper1-gpl)
+and the voice vi_VN-vais1000-medium (https://huggingface.co/rhasspy/piper-voices).
+Voice data: VAIS-1000 Vietnamese Speech Synthesis Corpus, CC BY 4.0
+https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
+Changes: slowed down, trimmed and levelled.
+To use another voice, replace the .mp3 files and keep their names.

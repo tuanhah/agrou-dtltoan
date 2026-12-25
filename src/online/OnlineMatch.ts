@@ -1,5 +1,7 @@
 import { PhaseTimings, normalizeTimings } from '../../shared/phaseTimings.mjs';
 import type { RoleDeck } from '../../shared/roleDeck.mjs';
+import { LAST_WORDS_SECONDS, engineRules } from '../../shared/roomRules.mjs';
+import type { RoomRules } from '../../shared/roomRules.mjs';
 import type { PublicJudgmentEvent } from '../werewolf/JudgmentRuntime';
 import { stageFor } from '../werewolf/PhaseSchedule';
 import { ActionValidationResult, WerewolfServerEngine } from '../werewolf/WerewolfServerEngine';
@@ -23,6 +25,12 @@ export const REVEAL_SECONDS = 25;
 export const RESULT_SECONDS = 30;
 /** Time to look at the final board once everyone has voted. */
 const VOTE_GRACE_MS = 3_000;
+/** The village stops waiting for the vote of somebody away this long. */
+export const ABSENT_MS = 15_000;
+/** Away this long at the end of the match, and gone while alive: no win and no coins. */
+export const FORFEIT_MS = 60_000;
+/** This share of the living has to be ready to end the discussion early. */
+const READY_SHARE = 2 / 3;
 
 /**
  * Runs one match of real players on the server: turn order, clock and timeouts.
@@ -38,11 +46,18 @@ export class OnlineMatch {
   private holdUntil = 0;
   private everyoneVotedAt: number | null = null;
   private finished = false;
+  /** Whoever is about to hang, while they say their last words. */
+  private speakerId: string | null = null;
+  private readonly readyToVote = new Set<string>();
+  /** Since when somebody is away, and whether they were still alive then. */
+  private readonly away = new Map<string, { since: number; alive: boolean }>();
+  /** Players who deserted the match; decided once, when it ends. */
+  private forfeits: ReadonlySet<string> = new Set();
 
   constructor(
     matchId: string,
     players: OnlineMatchPlayer[],
-    config: { timings?: PhaseTimings; deck?: RoleDeck | null },
+    config: { timings?: PhaseTimings; deck?: RoleDeck | null; rules?: RoomRules },
     private readonly hooks: OnlineMatchHooks,
     now: number,
     private readonly rng: () => number = Math.random
@@ -51,7 +66,7 @@ export class OnlineMatch {
     this.ids = players.map((p) => p.playerId);
     this.engine = new WerewolfServerEngine(
       matchId,
-      { strictNightTurnOrder: true, callEveryDealtRole: true, dayVoteDurationSeconds: this.timings.vote },
+      { strictNightTurnOrder: true, callEveryDealtRole: true, dayVoteDurationSeconds: this.timings.vote, ...engineRules(config.rules) },
       rng
     );
     const deck = this.engine.createDeck(players.length, config.deck ?? undefined);
@@ -73,17 +88,73 @@ export class OnlineMatch {
   }
 
   public snapshotFor(playerId: string, now: number): MatchSnapshot {
-    return { view: this.engine.getClientView(playerId, now), stage: this.stage };
+    const view = this.engine.getClientView(playerId, now);
+    if (view.scoreboard) {
+      view.scoreboard.entries = view.scoreboard.entries.map((e) =>
+        this.forfeits.has(e.playerId) ? { ...e, won: false, rewardCoins: 0, highlights: ['Bỏ ván'] } : e);
+    }
+    return { view, stage: this.stage, ready: this.readyState(playerId) };
   }
 
   public command(playerId: string, c: MatchCommand, now: number): ActionValidationResult {
     if (!this.has(playerId)) return { ok: false, error: 'Bạn không ở trong ván này.' };
+    if (c.cmd === 'readyToVote') return this.setReadyToVote(playerId, c.on === true);
     return applyCommand(this.engine, playerId, c, now);
   }
 
-  /** Moves the match forward. Returns true when players must get a new state. */
-  public tick(now: number, isOnline: (playerId: string) => boolean): boolean {
+  /** The only person who may speak now; null when the usual rules apply. */
+  public soleSpeaker(): string | null {
+    return this.speakerId;
+  }
+
+  public hasForfeited(playerId: string): boolean {
+    return this.forfeits.has(playerId);
+  }
+
+  private livingIds(): string[] {
+    return this.ids.filter((id) => this.isAlive(id));
+  }
+
+  private setReadyToVote(playerId: string, on: boolean): ActionValidationResult {
+    if (this.engine.getPhase() !== 'DAY_DISCUSSION' || !this.isAlive(playerId)) {
+      return { ok: false, error: 'Chỉ người còn sống được chọn, trong lúc thảo luận.' };
+    }
+    if (on) this.readyToVote.add(playerId);
+    else this.readyToVote.delete(playerId);
+    return { ok: true };
+  }
+
+  private readyState(playerId: string): MatchSnapshot['ready'] {
+    if (this.engine.getPhase() !== 'DAY_DISCUSSION') return null;
+    const present = this.livingIds().filter((id) => !this.away.has(id));
+    const count = present.filter((id) => this.readyToVote.has(id)).length;
+    return { count, needed: Math.max(1, Math.ceil(present.length * READY_SHARE)), mine: this.readyToVote.has(playerId) };
+  }
+
+  private isTalkOver(): boolean {
+    const ready = this.readyState('');
+    return ready !== null && ready.count >= ready.needed;
+  }
+
+  private noteAbsences(now: number, isOnline: (playerId: string) => boolean): void {
+    for (const id of this.ids) {
+      if (isOnline(id)) this.away.delete(id);
+      else if (!this.away.has(id)) this.away.set(id, { since: now, alive: this.isAlive(id) });
+    }
+  }
+
+  private deserters(now: number, hasLeft: (playerId: string) => boolean): Set<string> {
+    return new Set([...this.away].filter(([id, a]) => a.alive && (hasLeft(id) || now - a.since >= FORFEIT_MS)).map(([id]) => id));
+  }
+
+  /**
+   * Moves the match forward. Returns true when players must get a new state.
+   * `hasLeft`: gave up the place in the room, not just the connection.
+   */
+  public tick(now: number, isOnline: (playerId: string) => boolean, hasLeft: (playerId: string) => boolean = () => false): boolean {
     if (this.finished) return false;
+    this.noteAbsences(now, isOnline);
+    if (this.engine.getPhase() === 'GAME_OVER' && this.stage?.id !== 'over') this.forfeits = this.deserters(now, hasLeft);
     if (this.enterStage(now)) return true;
     const timeUp = this.stage !== null && now >= this.stage.endsAtMs;
     switch (this.engine.getPhase()) {
@@ -99,11 +170,13 @@ export class OnlineMatch {
         if (this.engine.advanceNightStep().readyToResolve) this.engine.resolveNight();
         break;
       case 'DAY_DISCUSSION':
-        if (!timeUp) return false;
+        if (!timeUp && !this.isTalkOver()) return false;
         this.engine.beginDayVote(now);
         break;
       case 'DAY_VOTE':
-        if (!this.isVoteOver(now)) return false;
+        if (this.speakerId ? !timeUp && isOnline(this.speakerId) : !this.isVoteOver(now)) return false;
+        if (!this.speakerId && this.openLastWords(now, isOnline)) return true;
+        this.speakerId = null;
         this.resolveVote(now);
         break;
       case 'HUNTER_REVENGE':
@@ -121,6 +194,7 @@ export class OnlineMatch {
       default:
         return false;
     }
+    if (this.engine.getPhase() === 'GAME_OVER') this.forfeits = this.deserters(now, hasLeft);
     this.enterStage(now);
     return true;
   }
@@ -137,6 +211,7 @@ export class OnlineMatch {
     if (key === this.stageKey) return false;
     this.stageKey = key;
     this.everyoneVotedAt = null;
+    this.readyToVote.clear();
     if (view.phase === 'ROLE_REVEAL') return true;
     const id = stageFor(view.phase, view.nightStep);
     if (view.phase === 'GAME_OVER') this.setStage('over', RESULT_SECONDS, now);
@@ -165,13 +240,23 @@ export class OnlineMatch {
       this.engine.expireDayVote(now);
       return true;
     }
-    const board = this.engine.getPublicVoteBroadcast(now);
-    if (!board || board.totalVoted < board.eligibleVoters) {
+    const absent = (id: string) => now - (this.away.get(id)?.since ?? now) >= ABSENT_MS;
+    if (this.livingIds().some((id) => !this.engine.hasVoted(id) && !absent(id))) {
       this.everyoneVotedAt = null;
       return false;
     }
     this.everyoneVotedAt ??= now;
     return now - this.everyoneVotedAt >= VOTE_GRACE_MS;
+  }
+
+  /** Locks the vote and gives the condemned the floor. False when there is nobody to hear. */
+  private openLastWords(now: number, isOnline: (playerId: string) => boolean): boolean {
+    const id = this.engine.rules.lastWords ? this.engine.condemnedNow() : null;
+    if (!id || !isOnline(id)) return false;
+    this.engine.expireDayVote(now);
+    this.speakerId = id;
+    this.stage = { id: 'last_words', seconds: LAST_WORDS_SECONDS, endsAtMs: now + LAST_WORDS_SECONDS * 1000, speakerId: id };
+    return true;
   }
 
   private resolveVote(now: number): void {

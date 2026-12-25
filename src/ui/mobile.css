@@ -237,7 +237,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .gh .vhud-personal-warning { left: var(--edge-l); }
 
   /* Left: room, clock, self, voice */
-  .gh :is(.gh-brand, .gh-phase, .gh-self-card, .gh-role-card, .shv2-panel, .vhud-board-actions, .gh-lobby-actions small, .gh-wait) { border: 1px solid #b48b5380; border-radius: 9px; background: #1d1711cc; }
+  .gh :is(.gh-brand, .gh-phase, .gh-self-card, .gh-role-card, .gh-lobby-actions small, .gh-wait) { border: 1px solid #b48b5380; border-radius: 9px; background: #1d1711cc; }
   .gh .gh-brand { grid-row: 1; padding: 4px 8px; }
   .gh .gh-room { padding: 0; border: 0; }
   .gh .gh-room h1 { font-size: 14px; }
@@ -259,29 +259,38 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .gh .gh-link { min-height: 30px; }
   .gh .gh-voice { grid-row: 3 / 5; align-self: start; padding: 0; border: 0; }
   .gh.in-match .gh-voice { grid-row: 4; align-self: end; margin-bottom: 56px; }
-  .gh .cv-voice-dock { display: grid; grid-template-columns: 1fr 1fr 34px; align-items: start; gap: 5px 2px; }
+  .gh .cv-voice-dock { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; gap: 5px 2px; }
   .gh .cv-art-control { min-width: 0; }
   .gh .cv-art-control span { display: none; }
   .gh .cv-art-control img { width: 42px; height: 42px; filter: drop-shadow(0 2px 3px #000a); }
   .gh .cv-voice-side { display: contents; }
-  .gh .cv-btn-sound { width: 34px; height: 38px; }
+  .gh .cv-btn-sound { width: 40px; height: 40px; border: 2px solid #d9a95c; border-radius: 50%; background: linear-gradient(#6d4a2c, #432c1b); box-shadow: 0 2px 4px #0009; }
+  .gh .cv-btn-sound svg { width: 24px; height: 24px; }
   /* The hold button and the sound panel choose the mode */
   .gh .cv-voice-side select { display: none; }
-  .gh .cv-hold-btn { grid-column: 1 / -1; min-height: 40px; border-radius: 20px; background: #22352be6; text-align: center; font-size: 13px !important; font-weight: 700 !important; }
+  .gh .cv-hold-btn { grid-column: 1 / -1; width: 100%; min-height: 40px; border-radius: 20px; background: #22352be6; text-align: center; font-size: 13px !important; font-weight: 700 !important; }
   .gh .cv-hold-btn:disabled { display: none; }
 
   /* Right: lists and menu above, what to do now below, under the thumb */
   .gh .gh-header-right { grid-row: 1 / 3; align-self: start; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px 0; justify-items: center; }
-  .gh .gh-toggle { grid-column: span 5; justify-self: stretch; min-height: 36px; padding: 0; font-size: 11.5px !important; }
-  .gh #gh-open-roster { grid-column: span 7; margin-right: 4px; }
-  .gh .gh-header-right .gh-icon { grid-column: span 3; width: min(100%, 36px); height: 36px; }
+  /* Two rows of three, each large enough for a thumb */
+  .gh .gh-toggle { grid-column: span 4; display: grid; place-items: center; width: min(100% - 4px, 42px); height: 40px; margin: 0; padding: 0; border-color: #d9a95c; background: linear-gradient(#6d4a2c, #432c1b); color: #ffe2a6; }
+  .gh .gh-toggle[aria-expanded='true'] { background: linear-gradient(#a87732, #6f4b20); }
+  .gh .gh-toggle svg { display: block; width: 24px; height: 24px; }
+  .gh .gh-toggle > span:not(.gh-unread) { display: none; }
+  /* The lobby has the guide too; its place here goes to the fullscreen button */
+  .gh #gh-guide { display: none; }
+  .gh .gh-header-right .gh-icon { grid-column: span 4; width: min(100% - 2px, 44px); height: 42px; }
   /* Taller than the column only with a notice on show: then it scrolls instead of covering the menu */
   .gh .gh-actions { grid-row: 3 / 5; display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 0; border: 0; overflow: hidden auto; scrollbar-width: none; }
   .gh .gh-actions::before { content: ''; margin-top: auto; }
   .gh .gh-actions > * { flex: none; }
-  .gh .shv2-panel { position: static; padding: 6px; }
+  .gh .shv2-panel { position: static; padding: 0; }
   .gh .shv2-panel:empty { display: none; }
-  .gh .vhud-board-actions { padding: 6px; }
+  .gh .vhud-board-actions { padding: 0; }
+  .gh .vhud-action-row { flex-wrap: wrap; gap: 5px; }
+  .gh .shv2-clear, .gh.gh #vhud-cancel-pick-btn.vhud-wood-btn { width: 38px; height: 38px; min-height: 0; align-self: center; }
+  .gh .shv2-ask { font-size: 13px; line-height: 1.3; }
   .gh .gh-lobby-actions small, .gh .gh-wait { display: block; margin-top: 4px; padding: 3px 6px; }
   .gh .gh-btn-row { flex-direction: column; gap: 5px; }
   .gh .gh-btn { flex: none; width: 100%; max-width: none; min-height: 46px; padding: 4px 6px 6px; font-size: 13.5px !important; }
@@ -292,20 +301,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .gh .shv2-tiles.single { display: none; }
   .gh .shv2-tile { width: 46px; }
   .gh .shv2-tile img { width: 36px; height: 36px; }
-  .gh .shv2-selection { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
-  .gh .shv2-line-head span { font-size: 11.5px; }
-  .gh .shv2-text-btn { order: 1; min-height: 26px; }
-  .gh .shv2-select { grid-column: 1 / -1; width: 100%; min-height: 36px; }
-  .gh .shv2-actions { flex-direction: column; align-items: stretch; gap: 4px; }
+  .gh .shv2-actions { flex-wrap: wrap; justify-content: center; gap: 5px; }
+  .gh .shv2-secondary { flex: none; }
   .gh :is(.shv2-primary, #vhud-confirm-btn) { flex: none; width: 100%; min-width: 0; min-height: 44px; font-size: 12px !important; white-space: normal; }
   .gh :is(.shv2-secondary, .vhud-wood-btn:not(#vhud-confirm-btn)) { min-height: 34px; white-space: normal; }
   .gh .shv2-status { text-align: center; }
   .gh .shv2-status p { font-size: 11.5px; }
-  .gh .vhud-own-choice { white-space: normal; font-size: 12px; }
+  .gh .vhud-own-choice { white-space: normal; font-size: 13px; line-height: 1.3; }
   /* The private notes: a small tab in the upper right corner of the map */
   .gh .shv2-journal { inset: 11px calc(max(5px, var(--sr)) + var(--side) + 12px) auto auto; }
   .gh .shv2-journal-toggle { min-height: 36px; padding: 3px 8px; }
-  .gh .shv2-journal-toggle > span:first-child { width: 1em; overflow: hidden; white-space: nowrap; }
+  .gh .shv2-journal-toggle > span:first-child { width: 1.4em; overflow: hidden; white-space: nowrap; }
   .gh .shv2-journal-content { bottom: auto; top: calc(100% + 5px); width: 250px; max-height: 170px; }
   .gh .cv-top-speaker-pill { top: 48px; }
 
@@ -319,13 +325,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .gh .shv2-host { bottom: 6px; }
   .gh .shv2-host-btn { min-height: 32px; }
 
+  /* What to do now is said over the fire, in the middle of the people to touch; the corner is too easy to miss */
+  .gh :is(.shv2-ask, .vhud-own-choice.is-ask) {
+    position: fixed; z-index: 5; left: 50%; top: 46%; width: max-content; max-width: 32vw; padding: 8px 18px; text-wrap: balance; border: 2px solid #ffe08a; border-radius: 24px;
+    background: #2b1b0ee0; font-size: calc(15px * var(--text, 1)); transform: translate(-50%, -50%); pointer-events: none; animation: ask-here 1.4s ease-in-out infinite;
+  }
+  @keyframes ask-here { 50% { box-shadow: 0 0 0 7px #ffe08a38; } }
+  /* Above the practice buttons */
+  .gh .cine-skip { bottom: 54px; }
+  /* The village shows through the open lists */
+  .gh :is(.gh-roster, .cv-chat-panel, .vhud-board) { background: #14241cc7; text-shadow: 0 1px 2px #000c; }
+  .gh .gh-seat.empty { display: none; }
+
   /* Drawers open beside the right column, whose buttons close them again */
   .gh > :is(.gh-sidebar, .vp) { top: 5px; bottom: max(5px, calc(var(--sb) - 12px)); right: calc(max(5px, var(--sr)) + var(--side) + 6px); width: min(330px, 56vw); }
   .jr { top: 5px; right: calc(max(5px, var(--sr)) + 156px); bottom: 5px; }
 }
 @media (max-height: 520px) and (min-width: 561px) and (max-width: 800px) {
   .gh .gh-toggle { font-size: 10.5px !important; }
-  .gh .shv2-line-head span, .gh .shv2-text-btn { font-size: 10.5px !important; white-space: nowrap; }
 }
 
 /* ===== Touch: stick, buttons and the ring of emotes ===== */
@@ -348,7 +365,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tc-ring button { position: absolute; left: calc(var(--x) + var(--dx)); top: calc(var(--y) + var(--dy)); width: 48px; height: 48px; margin: -24px; padding: 0; border: 2px solid #e8c98a; border-radius: 50%; background: linear-gradient(#425441, #21372d); box-shadow: 0 3px 8px #0009; font-size: 24px; line-height: 1; animation: tc-pop 0.16s ease-out; }
 .tc-ring button:active { background: #6b8a5f; }
 @keyframes tc-pop { from { transform: translate(calc(var(--dx) * -0.6), calc(var(--dy) * -0.6)) scale(0.5); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .tc-ring button { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tc-ring button, .gh.gh :is(.shv2-ask, .vhud-own-choice.is-ask) { animation: none; } }
 .gh.touch .cv-hold-btn kbd { display: none; }
 .gh.touch.touch-used:not(.in-match) .gh-map-hint { display: none; }
 .gh.touch:not(.in-match) .gh-map-hint { top: 8px; bottom: auto; left: 50%; width: max-content; max-width: calc(100% - 16px); transform: translateX(-50%); }

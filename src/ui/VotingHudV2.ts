@@ -89,7 +89,7 @@ export function mountVotingHudV2(
             <button type="button" id="vhud-confirm-btn" class="vhud-wood-btn primary" disabled>Xác nhận phiếu</button>
             <div class="vhud-secondary-row">
               <button type="button" id="vhud-self-vote-btn" class="vhud-wood-btn" hidden>Tự bỏ phiếu cho mình</button>
-              <button type="button" id="vhud-cancel-pick-btn" class="vhud-wood-btn" disabled>Bỏ chọn</button>
+              <button type="button" id="vhud-cancel-pick-btn" class="vhud-wood-btn" disabled aria-label="Bỏ chọn" title="Bỏ chọn">×</button>
               <button type="button" id="vhud-withdraw-btn" class="vhud-wood-btn">Rút phiếu</button>
               <button type="button" id="vhud-resolve-btn" class="vhud-wood-btn">Chốt kết quả</button>
             </div>
@@ -392,7 +392,6 @@ export function mountVotingHudV2(
     // Update anonymous wooden voting board (ONLY target names + total counts — ZERO voter identity!)
     const election = snap.kind === 'chief';
     titleEl.textContent = election ? 'BẦU TRƯỞNG LÀNG' : 'BẢNG BIỂU QUYẾT';
-    confirmBtn.textContent = election ? 'Bầu Trưởng Làng' : 'Xác nhận phiếu';
     votedTotalEl.textContent = `${snap.totalVoted}/${snap.eligibleVoters} đã vote`;
     rowsEl.replaceChildren();
 
@@ -416,6 +415,7 @@ export function mountVotingHudV2(
         btn.className = `vhud-row${row.leading ? ' is-leader' : ''}${isOwnChoice ? ' is-own-choice' : ''}${isPendingChoice ? ' is-pending-choice' : ''}`;
         btn.disabled = !canVoteRow;
         btn.dataset.targetId = row.targetId;
+        btn.dataset.count = String(row.count);
         btn.setAttribute('aria-label', `${row.displayName}, ${row.count} phiếu`);
 
         const nameSpan = document.createElement('span');
@@ -441,7 +441,7 @@ export function mountVotingHudV2(
         ? leaders.length > 1
           ? `Đồng phiếu: ${leaders.join(', ')}`
           : leaders.length === 1
-            ? `Cao nhất: ${leaders[0]} · chờ luật xử lý`
+            ? `Cao nhất: ${leaders[0]} · sắp công bố`
             : 'Không có phiếu'
         : `Đang dẫn: ${leaders.length > 0 ? leaders.join(', ') : 'Chưa có phiếu'}`;
     }
@@ -450,47 +450,34 @@ export function mountVotingHudV2(
     const pendingTarget = view.players.find((p) => p.playerId === pendingVoteTargetId);
     const isPendingSelf = pendingVoteTargetId === viewerId;
     const isOwnSelf = snap.ownVoteTargetId === viewerId;
-    const ptState = scene.pointTarget.getState();
+    const chiefMark = view.selfIsVillageChief ? ' · 👑 phiếu tính 2' : '';
 
     ownChoiceEl.textContent = !view.selfIsAlive || isSpectator
-      ? 'Chế độ khán giả (không bỏ phiếu)'
-      : pendingTarget
-        ? isPendingSelf
-          ? `Bạn đã chọn chính mình · Chưa chốt${view.selfIsVillageChief ? ' · 👑 ×2' : ''}`
-          : `Đang chọn: ${pendingTarget.displayName}${ptState.directionLabelVi ? ` (chỉ ${ptState.directionLabelVi})` : ''} · Chưa chốt${view.selfIsVillageChief ? ' · 👑 ×2' : ''}`
-        : isOwnSelf
-          ? `Bạn đã bỏ phiếu cho mình${view.selfIsVillageChief ? ' · 👑 Trưởng Làng (×2)' : ''}`
-          : `Phiếu của bạn: ${ownTarget ? ownTarget.displayName : 'Chưa chọn'}${view.selfIsVillageChief ? ' · 👑 Trưởng Làng (×2)' : ''}`;
+      ? 'Bạn đang xem cả làng bỏ phiếu'
+      : snap.closed && !ownTarget
+        ? 'Bạn đã bỏ phiếu trống'
+        : pendingTarget
+          ? `Đang chọn ${isPendingSelf ? 'chính bạn' : pendingTarget.displayName} · Chưa chốt${chiefMark}`
+          : ownTarget
+            ? `✓ Phiếu của bạn: ${isOwnSelf ? 'chính bạn' : ownTarget.displayName}${snap.closed ? '' : ' · chạm người khác để đổi'}${chiefMark}`
+            : election
+              ? 'Chạm vào người bạn muốn bầu'
+              : `Chạm vào người bạn nghi là Ma Sói${chiefMark}`;
+    ownChoiceEl.classList.toggle('is-ask', canInteract && !pendingTarget && !ownTarget);
+    confirmBtn.textContent = pendingTarget ? `${election ? 'Bầu' : 'Bỏ phiếu cho'} ${isPendingSelf ? 'chính mình' : pendingTarget.displayName}` : 'Xác nhận phiếu';
 
     statusEl.textContent = !isConnected
-      ? 'Mất kết nối — đang đồng bộ lại phiên bỏ phiếu...'
+      ? 'Mất kết nối, đang kết nối lại…'
       : snap.closed
-        ? 'Đã hết giờ • chờ máy chủ xử lý kết quả theo luật game'
-        : !view.selfIsAlive || isSpectator
-          ? 'Bạn đang theo dõi phiên biểu quyết ẩn danh.'
-          : pendingTarget
-            ? isPendingSelf
-              ? `Bạn đã chọn chính mình (chỉ mình bạn thấy) · Nhấn "${confirmBtn.textContent}" để chốt`
-              : `Đang chỉ ${pendingTarget.displayName} (chỉ mình bạn thấy) · Nhấn "${confirmBtn.textContent}" để chốt`
-            : ownTarget
-              ? isOwnSelf
-                ? 'Bạn đã bỏ phiếu cho mình · chọn người khác rồi xác nhận để đổi'
-                : `Bạn đang vote ${ownTarget.displayName} · chọn người khác rồi xác nhận để đổi`
-              : election
-                ? 'Chọn người bạn tin nhất (có thể tự bầu mình). Phiếu Trưởng Làng tính 2 và quyết định khi hòa.'
-                : 'Chọn nhân vật trên map hoặc bảng (có thể tự chọn mình) rồi xác nhận bỏ phiếu.';
+        ? 'Đã hết giờ, đang đếm phiếu'
+        : '';
 
     // Only the practice host closes a vote by hand; a room's vote is closed by the server
     resolveBtn.hidden = !isDevToolsEnabled() || engine.isOnline;
     const showSelfBtn = canInteract && engine.rules.voteAllowSelf;
-    selfVoteBtn.hidden = !showSelfBtn;
+    selfVoteBtn.hidden = !showSelfBtn || Boolean(pendingTarget);
     selfVoteBtn.disabled = !showSelfBtn || sending;
-    selfVoteBtn.textContent = isPendingSelf
-      ? '✓ Đã chọn mình'
-      : election
-        ? 'Tự bầu bản thân'
-        : 'Tự bỏ phiếu cho mình';
-    selfVoteBtn.classList.toggle('is-active', isPendingSelf);
+    selfVoteBtn.textContent = election ? 'Tự bầu mình' : 'Tự bỏ phiếu mình';
     confirmBtn.disabled = !canInteract || !pendingVoteTargetId || sending;
     cancelPickBtn.disabled = !canInteract || !pendingVoteTargetId;
     withdrawBtn.disabled =

@@ -1,0 +1,5 @@
+/* A wooden tile like its neighbours */
+.fs-btn svg { display: block; width: 84%; height: 84%; margin: auto; padding: 17%; border: 2px solid #d9a95c; border-radius: 24%; background: linear-gradient(#6d4a2c, #432c1b); color: #ffe2a6; filter: drop-shadow(0 2px 2px #0007); pointer-events: none; }
+.fs-out, .dtl-full .fs-in { display: none; }
+.dtl-full .fs-out { display: inline; }
+.dtl-app .fs-btn { display: none; }

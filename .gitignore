@@ -56,6 +56,10 @@ vendor/**
 !vendor/agrou-role-effects-v1/skill-effects-manifest.json
 !vendor/agrou-voting-hud-v2/hud-manifest.json
 
+# Local AI assistant tooling (keep NhanVienCuaToi local-only)
+.nhanviencuatoi/
+AGENTS.md
+
 # Archives, temp files, OS & IDE metadata
 *.zip
 *.tmp

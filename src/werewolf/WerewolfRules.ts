@@ -39,6 +39,10 @@ export interface WerewolfRulesConfig {
   cupidMandatoryNight1: boolean;
   /** Whether Hunter may skip taking a revenge shot during HUNTER_REVENGE */
   hunterCanSkipShot: boolean;
+  /** Night 1 harms nobody: the wolves only learn who they are */
+  calmFirstNight: boolean;
+  /** Whoever is about to hang speaks alone for a moment first */
+  lastWords: boolean;
 }
 
 export const DEFAULT_WEREWOLF_RULES: WerewolfRulesConfig = {
@@ -66,4 +70,6 @@ export const DEFAULT_WEREWOLF_RULES: WerewolfRulesConfig = {
   callEveryDealtRole: false,
   cupidMandatoryNight1: true,
   hunterCanSkipShot: true,
+  calmFirstNight: false,
+  lastWords: false,
 };

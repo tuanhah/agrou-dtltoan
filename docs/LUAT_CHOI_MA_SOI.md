@@ -52,12 +52,14 @@ Muốn thêm vai:
 
 ### Ban ngày
 1. **Bình minh**: công bố người chết, không nói nguyên nhân. Thợ Săn chết thì bắn ngay.
-2. **Bầu Trưởng Làng**: chỉ Ngày 1, mặc định 30 giây. Mỗi người còn sống bầu 1 người khác, nhiều phiếu nhất thì thắng. Hòa thì bốc thăm; không ai bầu thì làng không có Trưởng Làng.
-3. **Thảo luận**: gợi ý 2–4 phút.
-4. **Bỏ phiếu**: 60 giây, được đổi phiếu, không tự bầu mình.
+2. **Bầu Trưởng Làng**: chỉ Ngày 1, mặc định 30 giây. Mỗi người còn sống bầu 1 người, nhiều phiếu nhất thì thắng. Được tự bầu mình. Hòa thì bốc thăm; không ai bầu thì làng không có Trưởng Làng.
+3. **Thảo luận**: mặc định 2 phút. Khi 2/3 số người còn sống (đang có mặt) bấm “Bỏ phiếu sớm” thì bỏ phiếu ngay.
+4. **Bỏ phiếu**: 60 giây, được đổi phiếu và được tự bỏ phiếu cho mình. Làng không đợi phiếu của người mất kết nối quá 15 giây.
 5. **Kết quả**: người nhiều phiếu nhất bị treo cổ. Hòa thì Trưởng Làng quyết định; không có Trưởng Làng thì không ai chết.
 
 Người chết không được nói hay gợi ý cho người sống.
+
+Ai bỏ ván lúc còn sống (rời phòng, hoặc mất kết nối hơn 60 giây tới lúc hết ván) thì không được tính thắng và không nhận xu.
 
 ## 4. Luật từng vai
 
@@ -83,14 +85,16 @@ Người chết không được nói hay gợi ý cho người sống.
 
 ## 5. Biến tấu tùy chọn
 
-Người mới nên chơi luật thường trước. Mỗi ván bật tối đa **một** mục. Các mục này là ý tưởng thiết kế, **chưa mô phỏng độ cân bằng**.
+Người mới nên chơi luật thường trước. Chủ phòng bật từng mục trong thẻ **Luật chơi** của cài đặt phòng; mặc định tắt hết. **Chưa mô phỏng độ cân bằng** khi bật.
 
 | Biến tấu | Cách chơi | Hợp khi |
 |---|---|---|
-| **Đêm đầu yên bình** | Đêm 1 Sói chỉ nhận mặt nhau, không cắn | Có người mới, tránh bị loại sớm |
+| **Đêm đầu yên bình** | Đêm 1 Sói chỉ nhận mặt nhau, không cắn; Phù Thủy chưa dùng được thuốc độc, Cô Bé chưa nhìn trộm | Có người mới, tránh bị loại sớm |
 | **Lời trăn trối** | Người bị treo cổ được nói 15 giây trước khi chết | Mọi nhóm |
 | **Lật bài** | Công khai vai của người chết (đây là luật gốc) | Người mới, cần thêm manh mối |
-| **Lá bài làng** | Từ Ngày 2, mỗi sáng rút 1 sự kiện bên dưới | Nhóm đã quen luật |
+| **Bầu lại khi hòa** | Hòa phiếu mà Trưởng Làng không quyết được thì bỏ phiếu lại một lần | Mọi nhóm |
+| **Giấu số phiếu** | Chỉ thấy tổng phiếu khi hết giờ | Nhóm hay bầu theo số đông |
+| **Lá bài làng** (chưa làm) | Từ Ngày 2, mỗi sáng rút 1 sự kiện bên dưới | Nhóm đã quen luật |
 
 **Bộ Lá bài làng** (mỗi lá chỉ ra một lần):
 1. **Sương mù**: hôm nay phiếu bị giấu đến khi công bố.
@@ -105,7 +109,7 @@ Người mới nên chơi luật thường trước. Mỗi ván bật tối đa 
 Mục 1–4 đã có trong `src/werewolf/WerewolfServerEngine.ts`, kiểm bằng `tests/officialRules.test.ts`.
 
 - Ván thật gọi vai theo thứ tự (`strictNightTurnOrder: true`). Riêng playground tắt để thử mọi vai cùng lúc; bật lại trong Role Lab.
-- Mục 5 mới có sẵn dạng cấu hình: **Lật bài** (`revealRoleOnDeath`), giấu phiếu (`voteDisclosureMode`) và bầu lại khi hòa (`voteTiePolicy`). Đêm đầu yên bình, Lời trăn trối và Lá bài làng **chưa làm**.
+- Mục 5: năm luật đầu nằm trong `shared/roomRules.mjs`, kiểm bằng `tests/roomRules.test.ts`. Lá bài làng **chưa làm**.
 - Bầu Trưởng Làng chạy ở sáng Ngày 1 (`beginChiefElection`), dùng chung bảng phiếu ẩn danh, trong phòng thật lẫn ván với bot.
 
 ## Nguồn
@@ -128,7 +132,7 @@ Chủ phòng chỉnh được khi tạo phòng (đêm và lượt cuối 5–120
 | Phù Thủy | 20 |
 | Thổi Sáo | 15 |
 | Bầu Trưởng Làng (Ngày 1) | 30 |
-| Thảo luận | 60 |
+| Thảo luận | 120 |
 | Bỏ phiếu | 60 |
 | Thợ Săn / Trưởng Làng kế nhiệm | 15 |
 
