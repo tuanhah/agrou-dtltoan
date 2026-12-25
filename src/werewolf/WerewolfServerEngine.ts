@@ -16,11 +16,11 @@ import {
 } from './RoleAbilitySync';
 import { RoleSkillEffectId, mapAbilityIdToSkillEffectId } from './RoleEffectsManifest';
 import {
-  AnonymousVoteCountRow,
   AnonymousVoteSnapshot,
   PublicAnonymousVoteBroadcast,
   normalizeWarningThresholds,
 } from './VotingHudModel';
+import { condemnedBy, countRows, tallyVotes } from './VoteTally';
 import { DEFAULT_WEREWOLF_RULES, WerewolfRulesConfig } from './WerewolfRules';
 import { MemorialSource, SeatGhostAuthority, SeatGhostView } from './SeatGhostAuthority';
 import {
@@ -30,6 +30,9 @@ import {
   computeMatchScoreboard,
   createEmptyContribution,
 } from './MatchScoring';
+
+/** What nobody can do in a calm first night. */
+const CALM_NIGHT_FORBIDS: RoleActionType[] = ['werewolf_kill', 'witch_poison', 'little_girl_peek'];
 
 export type MatchPhase =
   | 'LOBBY'
@@ -150,6 +153,10 @@ export interface ClientMatchStateView {
   nightStep: NightStepId | null;
   strictNightTurnOrder: boolean;
   activeNightSteps: NightStepId[];
+  /** Every card dealt, sorted by role: who holds which is not told. */
+  rolesInPlay: RoleId[];
+  /** Night 1 of a room where nobody can be harmed yet */
+  calmNight: boolean;
   /** True during NIGHT when Werewolves are currently awake (gating Little Girl peek) */
   isWerewolfAwakeNow: boolean;
   viewerId: string;
@@ -456,11 +463,15 @@ export class WerewolfServerEngine {
   public canActionExecuteInCurrentNightStep(action: RoleActionType): boolean {
     if (this.phase !== 'NIGHT') return false;
     const reqStep = this.getRequiredNightStepForAction(action);
-    if (!reqStep) return false;
+    if (!reqStep || (this.isCalmNight() && CALM_NIGHT_FORBIDS.includes(action))) return false;
     if (!this.rules.strictNightTurnOrder && this.currentNightStep === null) {
       return true;
     }
     return this.currentNightStep === reqStep;
+  }
+
+  private isCalmNight(): boolean {
+    return this.rules.calmFirstNight && this.phase === 'NIGHT' && this.nightNumber === 1;
   }
 
   public setStrictNightTurnOrder(enabled: boolean): void {
@@ -753,6 +764,7 @@ export class WerewolfServerEngine {
     const activeSteps = this.getActiveNightSteps();
     this.currentNightStep = this.rules.strictNightTurnOrder ? (activeSteps[0] ?? 'werewolves') : null;
     this.publicLog.push(`Đêm thứ ${this.nightNumber} buông xuống. Cả làng chìm vào giấc ngủ...`);
+    if (this.isCalmNight()) this.publicLog.push('Đêm đầu yên bình: Ma Sói chỉ nhận mặt nhau, chưa ai bị hại.');
   }
 
   public beginDayDiscussion(): void {
@@ -817,6 +829,26 @@ export class WerewolfServerEngine {
     this.phase = 'DAY_DISCUSSION';
   }
 
+  /** Who would hang if the vote ended now; null without a clear choice. */
+  public condemnedNow(): string | null {
+    return this.phase === 'DAY_VOTE' && this.voteKind === 'execution'
+      ? condemnedBy(this.tally(), this.rules.villageChiefTieBreaker)
+      : null;
+  }
+
+  public hasVoted(playerId: string): boolean {
+    return this.dayVotes.has(playerId);
+  }
+
+  /** Practice only: its clock can stand still or run faster than real time. */
+  public shiftVoteDeadline(ms: number): void {
+    if (this.phase === 'DAY_VOTE' && !this.voteClosed && this.voteDeadlineMs !== null) this.voteDeadlineMs += ms;
+  }
+
+  private tally() {
+    return tallyVotes(this.dayVotes, this.players, this.rules.villageChiefVoteWeight);
+  }
+
   public isDayVoteExpired(nowMs = Date.now()): boolean {
     if (this.phase !== 'DAY_VOTE') return true;
     if (this.voteClosed) return true;
@@ -831,7 +863,7 @@ export class WerewolfServerEngine {
     this.voteClosed = true;
     this.voteDeadlineMs = Math.min(this.voteDeadlineMs ?? nowMs, nowMs);
     this.voteRevision += 1;
-    this.publicLog.push('Đã hết giờ bỏ phiếu! Chờ máy chủ xử lý kết quả.');
+    this.publicLog.push('Đã hết giờ bỏ phiếu! Đang đếm phiếu.');
   }
 
   /**
@@ -1545,36 +1577,8 @@ export class WerewolfServerEngine {
     const countsAuthorized =
       this.rules.voteDisclosureMode === 'anonymous_live' || this.voteClosed || this.voteRevealed;
 
-    const totals = new Map<string, number>();
-    let totalVoted = 0;
-    for (const [voterId, targetId] of this.dayVotes.entries()) {
-      const voter = this.players.get(voterId);
-      const target = this.players.get(targetId);
-      if (!voter || !voter.isAlive || !target || !target.isAlive) continue;
-      totalVoted += 1;
-      const weight = voter.isVillageChief ? this.rules.villageChiefVoteWeight : 1;
-      totals.set(targetId, (totals.get(targetId) ?? 0) + weight);
-    }
-
-    let counts: AnonymousVoteCountRow[] = [];
-    if (countsAuthorized) {
-      let highest = 0;
-      for (const p of alivePlayers) {
-        const c = totals.get(p.playerId) ?? 0;
-        if (c > highest) highest = c;
-      }
-      counts = alivePlayers
-        .map((p) => {
-          const count = totals.get(p.playerId) ?? 0;
-          return {
-            targetId: p.playerId,
-            displayName: p.displayName,
-            count,
-            leading: highest > 0 && count === highest,
-          };
-        })
-        .sort((a, b) => b.count - a.count || a.displayName.localeCompare(b.displayName, 'vi'));
-    }
+    const tally = this.tally();
+    const counts = countsAuthorized ? countRows(tally, alivePlayers) : [];
 
     return {
       phaseId: this.votePhaseId,
@@ -1583,7 +1587,7 @@ export class WerewolfServerEngine {
       disclosureMode: this.rules.voteDisclosureMode,
       countsAuthorized,
       counts,
-      totalVoted,
+      totalVoted: tally.totalVoted,
       eligibleVoters: alivePlayers.length,
       deadlineMs: this.voteDeadlineMs,
       durationSeconds: this.voteDurationSeconds,
@@ -1604,9 +1608,6 @@ export class WerewolfServerEngine {
       return { executedId: null, eliminatedIds: [], judgmentEvent: null };
     }
 
-    const scores = new Map<string, number>();
-    let chiefTargetId: string | null = null;
-
     for (const [voterId, targetId] of this.dayVotes.entries()) {
       const voter = this.players.get(voterId);
       const target = this.players.get(targetId);
@@ -1616,21 +1617,10 @@ export class WerewolfServerEngine {
       if (this.voteKind === 'execution' && areOpponentsForScoring(voter, target, this.players)) {
         contrib.correctDayVotes += 1;
       }
-      const weight = voter.isVillageChief ? this.rules.villageChiefVoteWeight : 1;
-      if (voter.isVillageChief) chiefTargetId = targetId;
-      scores.set(targetId, (scores.get(targetId) ?? 0) + weight);
     }
 
-    let maxScore = 0;
-    let leaders: string[] = [];
-    for (const [tid, sc] of scores.entries()) {
-      if (sc > maxScore) {
-        maxScore = sc;
-        leaders = [tid];
-      } else if (sc === maxScore) {
-        leaders.push(tid);
-      }
-    }
+    const tally = this.tally();
+    const { leaders, top: maxScore } = tally;
 
     if (this.voteKind === 'chief') {
       this.resolveChiefElection(leaders);
@@ -1667,24 +1657,14 @@ export class WerewolfServerEngine {
       return ev;
     };
 
-    let executedId: string | null = null;
-    if (leaders.length === 1 && maxScore > 0) {
-      executedId = leaders[0];
-    } else if (
-      leaders.length > 1 &&
-      maxScore > 0 &&
-      this.rules.villageChiefTieBreaker &&
-      chiefTargetId &&
-      leaders.includes(chiefTargetId)
-    ) {
-      executedId = chiefTargetId;
-    }
+    const executedId = condemnedBy(tally, this.rules.villageChiefTieBreaker);
 
     // Handle tie revote rule before eliminating anyone
     if (!executedId && leaders.length > 1 && this.rules.voteTiePolicy === 'revote' && !this.voteRevoteUsed) {
       this.voteRevoteUsed = true;
       this.dayVotes.clear();
       this.voteRevision += 1;
+      this.votePhaseId = `${this.votePhaseId}_revote`;
       this.voteClosed = false;
       this.voteRevealed = false;
       this.voteDeadlineMs = nowMs + this.rules.dayVoteDurationSeconds * 1000;
@@ -2104,6 +2084,8 @@ export class WerewolfServerEngine {
       nightStep: this.phase === 'NIGHT' ? this.currentNightStep : null,
       strictNightTurnOrder: this.rules.strictNightTurnOrder,
       activeNightSteps: this.phase === 'NIGHT' ? this.getActiveNightSteps() : [],
+      rolesInPlay: Array.from(this.players.values(), (p) => p.roleId).sort(),
+      calmNight: this.isCalmNight(),
       isWerewolfAwakeNow: this.isWerewolfWakeWindowActive(),
       viewerId,
       selfRole: viewer?.roleId ?? null,

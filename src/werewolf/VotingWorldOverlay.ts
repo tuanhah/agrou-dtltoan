@@ -1,3 +1,5 @@
+import { MAP_TEXT } from '@/effects/mapText';
+import { PressArea } from '@/effects/PressArea';
 import Phaser from 'phaser';
 import { Character } from '@/characters/Character';
 import { ENV_DEPTH } from '@/world/EnvironmentLayers';
@@ -11,7 +13,7 @@ interface CharacterVoteVisual {
   badgeContainer: Phaser.GameObjects.Container;
   badgeBg: Phaser.GameObjects.Image;
   badgeText: Phaser.GameObjects.Text;
-  hitZone: Phaser.GameObjects.Zone;
+  hitZone: PressArea;
   targetAlpha: number;
   currentAlpha: number;
   count: number;
@@ -133,7 +135,7 @@ export class VotingWorldOverlay {
 
         const badgeText = this.scene.add
           .text(0, -1, '0', {
-            fontFamily: 'Inter, system-ui, sans-serif',
+            ...MAP_TEXT,
             fontSize: '17px',
             fontStyle: 'bold',
             color: '#fff3b3',
@@ -144,19 +146,8 @@ export class VotingWorldOverlay {
 
         badgeContainer.add([badgeBg, badgeText]);
 
-        const hitZone = this.scene.add
-          .zone(ch.x, ch.y - 62, 86, 156)
-          .setOrigin(0.5, 0.5)
-          .setDepth(ENV_DEPTH.WORLD_UI + 55)
-          .setInteractive({ useHandCursor: canClick });
-
-        hitZone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-          const domTarget = pointer.event?.target;
-          if (domTarget && domTarget !== this.scene.game.canvas) return;
-          const current = this.visuals.get(ch.playerId);
-          if (current?.canClick) {
-            this.onVoteTarget?.(ch.playerId);
-          }
+        const hitZone = new PressArea(this.scene, ch, { width: 86, height: 172, up: 54, depth: ENV_DEPTH.WORLD_UI + 55 }, () => {
+          if (this.visuals.get(ch.playerId)?.canClick) this.onVoteTarget?.(ch.playerId);
         });
 
         vis = {
@@ -182,9 +173,7 @@ export class VotingWorldOverlay {
       vis.canClick = canClick;
       vis.targetAlpha = snapshot.countsAuthorized ? computeSpotlightOpacity(count) : 0;
 
-      if (vis.hitZone.input) {
-        vis.hitZone.input.cursor = canClick ? 'pointer' : 'default';
-      }
+      vis.hitZone.setClickable(canClick);
 
       if (snapshot.countsAuthorized && count > 0) {
         vis.badgeText.setText(String(count));
@@ -252,8 +241,10 @@ export class VotingWorldOverlay {
 
       const badgeY = ch.y + ch.getOverheadBaseRelY() - 11;
       const labelScale = ch.getLabelScale();
-      vis.badgeContainer.setPosition(ch.x + 42 * labelScale, badgeY - 11 * (labelScale - 1));
-      vis.hitZone.setPosition(ch.x, ch.y - 62);
+      // Beside the name, however long it is
+      const beside = Math.max(42, ch.nameplateHitZone.width / 2 + 17);
+      vis.badgeContainer.setPosition(ch.x + beside * labelScale, badgeY - 11 * (labelScale - 1));
+      vis.hitZone.place(ch);
     }
   }
 

@@ -29,6 +29,7 @@ export class AmbientSoundManager {
   private started = false;
   private muted = false;
   private unlockBound = false;
+  private paused = false;
   private activeProfile: AmbientSceneProfile = 'silent';
   private eventTimerMs = 900;
 
@@ -60,6 +61,14 @@ export class AmbientSoundManager {
     this.applyGain();
   }
 
+  /** Out of the village its sounds stop too; the wind bed loops by itself and would go on forever. */
+  public setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (paused) this.ctx?.suspend().catch(() => {});
+    else if (this.activeProfile !== 'silent' && this.ensureEngine()) this.applyProfileBed(this.activeProfile);
+  }
+
   public isMuted(): boolean {
     return this.muted;
   }
@@ -79,7 +88,7 @@ export class AmbientSoundManager {
   }
 
   private ensureEngine(): boolean {
-    if (this.muted || typeof window === 'undefined') return false;
+    if (this.muted || this.paused || typeof window === 'undefined') return false;
     const AudioCtx =
       window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return false;
@@ -145,7 +154,7 @@ export class AmbientSoundManager {
 
   public setProfile(profile: AmbientSceneProfile): void {
     if (this.activeProfile === profile) {
-      if (profile !== 'silent' && this.ctx?.state === 'suspended') {
+      if (profile !== 'silent' && !this.paused && this.ctx?.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
       return;

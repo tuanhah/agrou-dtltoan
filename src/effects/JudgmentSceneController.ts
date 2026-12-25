@@ -750,10 +750,7 @@ export class JudgmentSceneController {
       }
     }
 
-    // 3. Top-left DTL badge + Top-center Forest-Green & Gold Verdict Banner (matches V3 storyboard)
-    this.drawRoundedPanel(c, 18, 14, 117, 55, 10, 'rgba(56, 43, 30, 0.92)', '#bd9859', 1.6);
-    this.drawTextCentered(c, 'DTL', 76.5, 42, 28, '#ffe3ae', 700, true);
-
+    // 3. Top-center Forest-Green & Gold Verdict Banner (matches V3 storyboard)
     const headerTitle = JUDGMENT_PHASE_TITLES_VI[phase];
     const roleSuffix =
       (phase === 'memorial' || phase === 'result') && entry.revealedRoleId

@@ -15,8 +15,11 @@ import { voiceSettings } from '@/multiplayer/VoiceSettings';
 import { CHAT_VOICE_PATHS } from '@/werewolf/ChatVoiceRuntime';
 import type { ChatVoiceHudController } from './ChatVoiceHud';
 import type { GameShell } from './GameShell';
+import { mountHudWindows } from './HudWindows';
 import { StageClock, mountPhaseBanner } from './PhaseBanner';
 import { formatNumberVi } from './DtlLobbyModals';
+import { buzz } from './PlayerPrefs';
+import { rolesHtml } from './RolesInPlay';
 import { esc, renderMatchResult, updateResultRewardStatus } from './ResultDialog';
 import type { RoleSkillMenuController } from './RoleSkillMenu';
 import { IS_TOUCH } from './touchScreen';
@@ -49,8 +52,6 @@ export interface GameHud {
   reset: () => void;
 }
 
-/** Screens too small for the side column: the player list and the chat open as drawers. */
-const COMPACT = '(max-width: 1000px), (max-height: 560px)';
 const TICK_MS = 250;
 const HAS_KEYS = !IS_TOUCH;
 const LOBBY_HINT = HAS_KEYS ? 'WASD di chuyển · Shift chạy · Space nhảy · E ngồi/đứng' : 'Kéo cần để đi · Chạm ghế để ngồi · Chạm nhân vật để thả cảm xúc';
@@ -64,10 +65,10 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
   const roster = document.createElement('section');
   roster.className = 'gh-panel gh-roster';
   roster.innerHTML = `
-    <div class="gh-section-head"><h2>Người chơi</h2><span id="gh-roster-count"></span>
-      <button type="button" id="gh-roster-collapse" class="gh-square" aria-label="Thu gọn danh sách" aria-expanded="true">−</button></div>
+    <div class="gh-section-head"><h2>Người chơi</h2><span id="gh-roster-count"></span></div>
     <div class="gh-seats" id="gh-seats"></div>
-    <p id="gh-roster-note"></p>`;
+    <p id="gh-roster-note"></p>
+    <div class="gh-roles" id="gh-roles"></div>`;
   shell.sidebar.prepend(roster);
 
   const lobbySelf = document.createElement('button');
@@ -110,6 +111,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
   let lastAudioPhaseKey = '';
   let lastCountdownSec = -1;
   let lastYourTurn = false;
+  let asking = false;
   const viewNow = () => engine.getClientView(skillMenu.getActiveViewerId());
 
   const syncMatchAudio = (view: ClientMatchStateView, clock: StageClock | null, judging: boolean) => {
@@ -154,6 +156,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
         else if (view.phase === 'DAY_DISCUSSION') dtlAudio.playPhase('dawn_break');
         else if (view.phase === 'DAY_VOTE') {
           dtlAudio.playPhase(voteKind === 'chief' ? 'chief_election' : 'vote_open');
+          if (view.selfIsAlive) buzz();
         }
       }
     }
@@ -162,6 +165,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     const yourTurnNow = Boolean(clock?.yourTurn && !judging);
     if (yourTurnNow && !lastYourTurn && view.phase !== 'LOBBY') {
       dtlAudio.playPhase('turn_alert');
+      if (view.phase !== 'DAY_VOTE' || clock?.speaker) buzz();
     }
     lastYourTurn = yourTurnNow;
   };
@@ -172,8 +176,8 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     const stage = net?.match?.stage;
     if (!stage) return null;
     return {
-      stage: stage.id, seconds: stage.seconds, msLeft: Math.max(0, stage.endsAtMs - Date.now()), paused: false,
-      yourTurn: view.phase !== 'DAY_DISCUSSION' && skillMenu.canAct(),
+      stage: stage.id, calmNight: view.calmNight, speaker: view.players.find((p) => p.playerId === stage.speakerId)?.displayName, seconds: stage.seconds, msLeft: Math.max(0, stage.endsAtMs - Date.now()), paused: false,
+      yourTurn: stage.speakerId ? stage.speakerId === me : view.phase !== 'DAY_DISCUSSION' && skillMenu.canAct(),
     };
   };
 
@@ -195,6 +199,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
       case 'NIGHT':
         return [night, clock && clock.stage in STAGES ? `Lượt ${STAGES[clock.stage as keyof typeof STAGES].titleVi}` : 'Cả làng đi ngủ'];
       case 'DAY_VOTE':
+        if (clock?.speaker) return [day, 'Lời trăn trối'];
         return [day, view.voteSnapshot?.kind === 'chief' ? 'Bầu Trưởng Làng' : 'Bỏ phiếu'];
       case 'HUNTER_REVENGE':
         return ['Lượt cuối', 'Thợ Săn'];
@@ -216,7 +221,8 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     const isNight = view.phase === 'NIGHT';
     const judging = scene.judgmentScene.isActive();
     $('gh-phase').classList.toggle('night', isNight && !judging);
-    const deadline = view.phase === 'DAY_VOTE' ? view.voteSnapshot?.deadlineMs : null;
+    const speaking = Boolean(clock?.speaker);
+    const deadline = view.phase === 'DAY_VOTE' && !speaking ? view.voteSnapshot?.deadlineMs : null;
     const ms = judging ? null : deadline ? Math.max(0, deadline - Date.now()) : (clock?.msLeft ?? null);
     const timer = $('gh-timer');
     timer.hidden = ms === null;
@@ -236,7 +242,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     const election: StageClock | null = vote?.kind === 'chief' && ms !== null
       ? { stage: 'election', seconds: vote.durationSeconds, msLeft: ms, paused: false, yourTurn: view.selfIsAlive && !vote.ownVoteTargetId && !vote.closed }
       : null;
-    banner.update(judging ? null : view.phase === 'DAY_VOTE' ? election : clock, isNight ? view.activeNightSteps : []);
+    banner.update(judging ? null : view.phase === 'DAY_VOTE' && !speaking ? election : clock, isNight ? view.activeNightSteps : []);
   };
 
   // --- Players ----------------------------------------------------------------------
@@ -252,7 +258,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     const room = net?.room ?? null;
     const myBadge = deps.getUser()?.equip?.badge ?? null;
     const inMatch = view.phase !== 'LOBBY';
-    const total = room?.maxPlayers ?? 12;
+    const total = inMatch ? view.players.length : (room?.maxPlayers ?? 12);
     const seats: Array<Seat | null> = Array.from({ length: Math.max(total, view.players.length) }, () => null);
     let note = '';
     if (inMatch) {
@@ -261,12 +267,12 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
         const away = room && !member?.online;
         seats[i] = {
           id: p.playerId, name: p.displayName,
-          status: (p.isAlive ? (p.isVillageChief ? '👑 Trưởng Làng' : 'Còn sống') : 'Đã chết') + (away ? ' · mất kết nối' : ''),
+          status: (p.isAlive ? (p.isVillageChief ? '👑 Trưởng Làng' : 'Còn sống') : `Đã chết${p.visibleRoleId ? ` · ${ROLE_DEFINITIONS[p.visibleRoleId].nameVi}` : ''}`) + (away ? ' · mất kết nối' : ''),
           tone: !p.isAlive ? 'off' : away ? 'wait' : '',
           badge: p.playerId === me ? (myBadge ?? member?.badge ?? null) : (member?.badge ?? null),
         };
       });
-      note = `${view.players.filter((p) => p.isAlive).length}/${view.players.length} người còn sống`;
+      note = `${view.players.filter((p) => p.isAlive).length}/${view.players.length} còn sống`;
     } else if (room) {
       for (const m of room.members) {
         if (m.slot >= seats.length) seats.length = m.slot + 1;
@@ -295,9 +301,10 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
         ${num}<span class="gh-seat-text"><b class="gh-seat-name">${esc(s.name)}${renderInlineBadgeHtml(s.badge, 'sm')}</b><small>${s.status}</small></span>${voice}</button>`;
     }).join('');
     paint(seatsEl, html);
-    $('gh-roster-count').textContent = `${count}/${total}`;
+    $('gh-roster-count').textContent = `${inMatch ? view.players.filter((p) => p.isAlive).length : count}/${total}`;
     $('gh-roster-note').textContent = note;
-    $('gh-count').textContent = `${count}/${total} người chơi`;
+    $('gh-count').textContent = inMatch ? note : `${count}/${total} người chơi`;
+    paint($('gh-roles'), inMatch ? rolesHtml(view.rolesInPlay) : '');
   };
 
   seatsEl.addEventListener('click', (e) => {
@@ -326,10 +333,13 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
       <span class="gh-avatar"><img src="/assets/characters/${scene.player.characterId === 'female' ? 'female' : 'male'}/portrait.png" alt="" /></span>
       <span><b class="gh-self-name">${esc(user?.displayName ?? 'Bạn')}${renderInlineBadgeHtml(user?.equip?.badge, 'sm')}</b>${mine?.host ? '<em>Chủ phòng</em>' : ''}<small>${room ? 'Xem hồ sơ' : 'Luyện tập'}</small></span>`);
 
-    lobbyActions.hidden = !lobby && !reveal && (view.phase !== 'GAME_OVER' || scene.judgmentScene.isActive());
+    const ready = view.phase === 'DAY_DISCUSSION' && view.selfIsAlive && engine.isOnline ? net?.match?.ready : null;
+    lobbyActions.hidden = !lobby && !reveal && !ready && (view.phase !== 'GAME_OVER' || scene.judgmentScene.isActive());
     if (lobbyActions.hidden) return;
     let html: string;
-    if (reveal) {
+    if (ready) {
+      html = `<div class="gh-btn-row"><button type="button" class="gh-btn ${ready.mine ? 'wood' : 'green'}" data-act="ready-vote" aria-pressed="${ready.mine}">${ready.mine ? 'NÓI TIẾP ĐÃ' : 'BỎ PHIẾU SỚM'}</button></div><small>${ready.count}/${ready.needed} người đồng ý</small>`;
+    } else if (reveal) {
       html = `<p class="gh-wait">${view.selfRoleConfirmed ? 'Đợi mọi người xem vai…' : 'Hãy xem vai của bạn.'}</p>`;
     } else if (view.phase === 'GAME_OVER') {
       html = '<div class="gh-btn-row"><button type="button" class="gh-btn gold" data-act="result">XEM KẾT QUẢ</button></div>';
@@ -351,20 +361,24 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
     if (act === 'ready') net?.setReady(!net.room?.members.find((m) => m.id === me)?.ready);
     if (act === 'start') net?.startMatch();
+    if (act === 'ready-vote' && !asking) {
+      asking = true;
+      engine.run(me, { cmd: 'readyToVote', on: !net?.match?.ready?.mine }, (r) => {
+        asking = false;
+        if (!r.ok) deps.notify(r.error ?? 'Chưa gửi được. Hãy thử lại.');
+      });
+    }
     if (act === 'bots') botMatch.openSetup();
     if (act === 'result') showResult(true);
   });
 
   const paintHint = (view: ClientMatchStateView) => {
     const hint = $('gh-map-hint');
-    const targeting = skillMenu.getTargeting();
     const text = view.phase === 'LOBBY'
       ? LOBBY_HINT
       : !view.selfIsAlive
         ? HAS_KEYS ? 'Bạn là linh hồn: WASD để bay quanh làng.' : 'Bạn là linh hồn: chạm vào bản đồ để bay.'
-        : targeting
-          ? 'Chọn một người hợp lệ trên bản đồ hoặc danh sách.'
-          : '';
+        : '';
     hint.textContent = text;
     hint.hidden = !text;
   };
@@ -442,21 +456,12 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     paintRoster(view);
     paintDock(view);
     paintHint(view);
+    // The dead still talk among themselves
+    windows.lockChat(view.selfIsAlive && (view.phase === 'NIGHT' || view.phase === 'ROLE_REVEAL'));
     if (view.phase === 'GAME_OVER' && engine.isOnline && !scene.judgmentScene.isActive() && !deps.holdsDialogs()) showResult();
   };
 
-  const compact = window.matchMedia(COMPACT);
-  let drawer: 'roster' | 'chat' | null = null;
-  const setDrawer = (next: typeof drawer) => {
-    drawer = next;
-    shell.root.dataset.drawer = next ?? '';
-    $('gh-open-roster').setAttribute('aria-expanded', String(next === 'roster'));
-    $('gh-open-chat').setAttribute('aria-expanded', String(next === 'chat'));
-    chat.setChatOpen(!compact.matches || next === 'chat');
-  };
-  compact.addEventListener('change', () => setDrawer(null));
-  $('gh-open-roster').addEventListener('click', () => setDrawer(drawer === 'roster' ? null : 'roster'));
-  $('gh-open-chat').addEventListener('click', () => setDrawer(drawer === 'chat' ? null : 'chat'));
+  const windows = mountHudWindows(shell, chat);
 
   const emoteToggle = $('gh-emote-toggle');
   const setEmotesOpen = (open: boolean) => {
@@ -473,13 +478,6 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     })
   );
 
-  const collapse = $('gh-roster-collapse');
-  collapse.addEventListener('click', () => {
-    const closed = roster.classList.toggle('is-collapsed');
-    collapse.textContent = closed ? '+' : '−';
-    collapse.setAttribute('aria-expanded', String(!closed));
-    collapse.setAttribute('aria-label', closed ? 'Mở danh sách' : 'Thu gọn danh sách');
-  });
   $('gh-copy').addEventListener('click', () => {
     const code = net?.room?.code;
     if (!code) return;
@@ -500,7 +498,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     if (e.key !== 'Escape') return;
     resultModal.classList.add('hidden');
     setEmotesOpen(false);
-    if (drawer) setDrawer(null);
+    windows.close();
   });
 
   scene.network.onSpeakingChange((id, on) => {
@@ -527,7 +525,6 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     }
   }, TICK_MS);
 
-  setDrawer(null);
   refresh();
   return {
     refresh,
@@ -540,7 +537,7 @@ export function mountGameHud(shell: GameShell, scene: CharacterPlayground, deps:
     reset: () => {
       resultModal.classList.add('hidden');
       speaking.clear();
-      setDrawer(null);
+      windows.close();
       setEmotesOpen(false);
     },
   };

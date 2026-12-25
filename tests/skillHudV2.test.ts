@@ -97,7 +97,7 @@ describe('Skill HUD V2 — all 14 roles', () => {
     engine.submitNightAction('wolf', 'werewolf_kill', ['v1']);
     let r = render(engine);
     expect(r.html).toContain('1/1 bình');
-    expect(r.html).toContain('Xác nhận dùng cứu');
+    expect(r.html).toContain('Chạm vào V1 để cứu');
     expect(r.html).toContain('Sói đang nhắm: V1');
     // Heal only accepts the server-provided victim.
     const healTargets = getValidTargetsForSkill(r.view, 'witch_heal');
@@ -107,7 +107,7 @@ describe('Skill HUD V2 — all 14 roles', () => {
     expect(r.items.map((i) => i.skillId)).toEqual(['witch_heal', 'witch_poison']);
     expect(r.html).toContain('0/1 · Đã dùng');
     expect(currentSkill(r.items, null)?.skillId).toBe('witch_poison');
-    expect(r.html).toContain('Xác nhận dùng độc');
+    expect(r.html).toContain('Chạm vào người bạn muốn đầu độc');
   });
 
   it('confirm stays disabled until the required number of distinct targets is chosen', () => {
@@ -116,8 +116,20 @@ describe('Skill HUD V2 — all 14 roles', () => {
     expect(r.html).toContain('Mục tiêu 1/2');
     expect(r.html).toMatch(/data-shv2-primary="target"\s+disabled/);
     r = render(engine, 'me', { activeSkillId: 'cupid_link', selectedTargetIds: ['v1', 'seer'] });
-    expect(r.html).toContain('Mục tiêu 2/2');
+    expect(r.html).not.toContain('Mục tiêu');
+    expect(r.html).toMatch(/data-shv2-primary[^>]*>Ghép đôi [^<]+ và [^<]+</);
     expect(r.html).not.toMatch(/data-shv2-primary="target"\s+disabled/);
+  });
+
+  it('asks for a touch on the map, then one button names the person', () => {
+    const engine = match('seer');
+    let r = render(engine);
+    expect(r.html).toContain('Chạm vào người bạn muốn soi');
+    expect(r.html).toMatch(/data-shv2-primary="target"\s+disabled hidden/);
+    r = render(engine, 'me', { activeSkillId: 'seer_inspect', selectedTargetIds: ['v1'] });
+    expect(r.html).toContain('>Soi V1</button>');
+    expect(r.html).toContain('data-shv2-clear');
+    expect(r.html).not.toContain('shv2-ask');
   });
 
   it('little girl uses a hold action only while the wolf window is open', () => {
@@ -125,7 +137,7 @@ describe('Skill HUD V2 — all 14 roles', () => {
     let r = render(engine);
     expect(r.html).toContain('data-shv2-primary="hold"');
     expect(r.html).toContain('Giữ để nhìn trộm');
-    expect(r.html).not.toContain('data-shv2-target-select');
+    expect(r.html).not.toContain('shv2-ask');
     engine.resolveNight();
     r = render(engine);
     expect(r.html).not.toContain('data-shv2-primary');

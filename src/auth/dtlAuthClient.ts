@@ -1,4 +1,5 @@
 import type { RoleDeck } from '../../shared/roleDeck.mjs';
+import type { RoomRules } from '../../shared/roomRules.mjs';
 import type { PhaseTimings } from '../../shared/phaseTimings.mjs';
 import { CharacterId } from '@/multiplayer/PlayerState';
 
@@ -104,6 +105,8 @@ export interface DtlRoomSummary {
   timings?: PhaseTimings;
   /** Line-up picked by the host; null means the suggested one. */
   deck?: RoleDeck | null;
+  /** Optional rules the host switched on. */
+  rules?: RoomRules;
   /** The host is running a match: settings are locked. */
   matchActive?: boolean;
   /** Goes up every time the settings change. */
@@ -379,6 +382,7 @@ export interface RoomSettingsInput {
   name: string;
   maxPlayers: number;
   deck: RoleDeck | null;
+  rules: RoomRules;
   isPrivate: boolean;
   password?: string;
   timings: PhaseTimings;

@@ -129,3 +129,59 @@ test('touch: stick, benches, emote ring, hold to talk, then a match', async ({ p
   await expect.poll(async () => (await me(page)).animation).toBe('laughing');
   expect(errors).toEqual([]);
 });
+
+test('phone: fullscreen hides the browser bars, and nobody chats or talks at night', async ({ page }) => {
+  await page.route('**/api/auth/me', (r) => r.fulfill({ json: { ok: true, authenticated: true, user } }));
+  await page.goto('/');
+  const full = () => page.evaluate(() => Boolean(document.fullscreenElement));
+  await page.locator('.dtl-lobby-hud [data-fullscreen]').tap();
+  await expect.poll(full).toBe(true);
+  await page.locator('#dtl-btn-quick-play').tap();
+  await page.waitForFunction(() => (window as any).__BOT_MATCH__ && (window as any).__PLAYGROUND_SCENE__?.player, null, { timeout: 40_000 });
+  expect(await full()).toBe(true);
+  await page.locator('.gh [data-fullscreen]').tap();
+  await expect.poll(full).toBe(false);
+
+  await page.locator('#gh-open-chat').tap();
+  await expect(page.locator('#cv-chat-panel')).toBeVisible();
+  await page.evaluate(() => (window as any).__BOT_MATCH__.openSetup());
+  await page.selectOption('#bot-seats', '6');
+  await page.selectOption('#bot-role', 'seer');
+  await page.locator('#bot-start').tap();
+  await page.evaluate(() => (window as any).__DTL_AUDIO__.setMuted(false));
+  await page.locator('#dtl-ri-understood').tap();
+  await expect(page.locator('#gh-phase-title')).toHaveText('Đêm 1');
+  // The narrator is heard: the night first, then the roles
+  const spoken = () => page.evaluate(() => (window as any).__DTL_AUDIO__.getTelemetry().recentCues.filter((c: string) => c.startsWith('voice:')));
+  await expect.poll(spoken, { timeout: 20_000 }).toContain('voice:night.mp3');
+  await expect.poll(async () => (await spoken()).length, { timeout: 20_000 }).toBeGreaterThan(1);
+  await expect(page.locator('#cv-chat-panel')).toBeHidden();
+  await expect(page.locator('#gh-open-chat')).toBeDisabled();
+  await expect(page.locator('#cv-btn-mic')).toBeDisabled();
+  // The seer's turn: a tap on the name chooses as well as one on the body, for everybody on the map
+  await expect(page.locator('.shv2-ask')).toHaveText('Chạm vào người bạn muốn soi', { timeout: 30_000 });
+  await page.evaluate(() => (window as any).__BOT_MATCH__.setSpeed(0.05));
+  await expect(page.locator('.cine')).toBeHidden({ timeout: 10_000 });
+  const targets = await page.evaluate(() => (window as any).__ROLE_SKILL_MENU__.getTargeting().valid as string[]);
+  expect(targets).toHaveLength(5);
+  for (const id of targets) {
+    const name = await page.evaluate((who) => {
+      const at = (window as any).__PLAYGROUND_SCENE__.findMatchActorById(who).nameplateHitZone.getBounds();
+      return { x: at.centerX, y: at.centerY };
+    }, id);
+    const at = await place(page, name.x, name.y);
+    await page.touchscreen.tap(at.x, at.y);
+    await expect.poll(() => page.evaluate(() => (window as any).__ROLE_SKILL_MENU__.getTargeting().selected)).toEqual([id]);
+  }
+  // The button that acts stands in the middle, where the eyes are
+  const act = (await page.locator('[data-shv2-primary]').boundingBox())!;
+  const size = page.viewportSize()!;
+  expect(Math.abs(act.x + act.width / 2 - size.width / 2)).toBeLessThan(5);
+  expect(Math.abs(act.y + act.height / 2 - size.height / 2)).toBeLessThan(size.height * 0.15);
+  await page.locator('[data-shv2-primary]').tap();
+  await expect(page.locator('#night-card')).toContainText('Chỉ bạn thấy');
+
+  // Morning: the window that was open comes back
+  await page.evaluate(() => (window as any).__BOT_MATCH__.setSpeed(8));
+  await expect(page.locator('#cv-chat-panel')).toBeVisible({ timeout: 60_000 });
+});

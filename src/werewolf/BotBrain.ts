@@ -203,6 +203,11 @@ export class BotBrain {
     }
   }
 
+  /** Says nothing about the role: that would be a clue. */
+  public lastWords(): string {
+    return this.pick(['Mọi người treo nhầm rồi, nhớ lời mình nhé.', 'Tạm biệt cả làng, ở lại nhớ cảnh giác.', 'Mình đi đây, đừng tin ai quá nhé.'])!;
+  }
+
   public vote(view: ClientMatchStateView): string | null {
     return this.mostSuspicious(view) ?? null;
   }

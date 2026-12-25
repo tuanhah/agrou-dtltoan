@@ -62,21 +62,20 @@ test('bot match: setup, play through and see the result', async ({ page }) => {
     setInterval(() => (w.__sawElection ||= w.__WEREWOLF_ENGINE__.getPhase() === 'DAY_VOTE' && document.querySelector('#vhud-title')?.textContent === 'BẦU TRƯỞNG LÀNG'), 50);
   });
   let shotElection = false;
+  // The board lists everybody only while the player list is open
+  if ((await page.locator('#gh-open-roster').getAttribute('aria-expanded')) === 'false') await page.click('#gh-open-roster');
   const deadline = Date.now() + 100_000;
   while (!(await result.count()) && Date.now() < deadline) {
     const phase = await page.evaluate(() => (window as any).__WEREWOLF_ENGINE__.getPhase());
-    if (phase === 'NIGHT' && (await panel.locator('[data-shv2-target-select]').isVisible())) {
-      const target = await panel
-        .locator('[data-shv2-target-select] option:not([disabled]):not([value=""])')
-        .first()
-        .getAttribute('value', { timeout: 1000 })
-        .catch(() => null);
+    if (phase === 'NIGHT' && (await panel.locator('.shv2-ask, [data-shv2-clear]').count())) {
+      const target = await page.evaluate(() => (window as any).__ROLE_SKILL_MENU__.getTargeting()?.valid[0]);
       if (target) {
-        await panel.locator('[data-shv2-target-select]').selectOption(target, { timeout: 1000 }).catch(() => {});
+        await page.evaluate((id) => (window as any).__ROLE_SKILL_MENU__.pickTargetById(id), target);
         await panel.locator('[data-shv2-primary]').click({ timeout: 1000 }).catch(() => {});
       }
     } else if (phase === 'DAY_DISCUSSION') {
-      expect(await page.evaluate(() => (window as any).__sawElection)).toBe(true);
+      // The dawn scene plays first; the talk itself (15 s at this speed) may not end before an election was seen
+      await expect.poll(() => page.evaluate(() => (window as any).__sawElection), { timeout: 8000 }).toBe(true);
       if (!sawChat) await page.screenshot({ path: 'test-results/bot-chief.png' });
       if (!sawChat && (await page.getByText(/đáng nghi|chưa rõ ai|treo nhầm|có gì lạ|mình nghi|sẽ bầu/i).count())) {
         sawChat = true;

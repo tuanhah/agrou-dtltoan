@@ -45,7 +45,8 @@ test('voice between two pages, reload mid-match, kick', async ({ browser }) => {
   await expect(pa.locator('#cv-btn-mic')).toContainText('Mic tắt');
   for (const p of [pa, pb]) {
     await p.click('#cv-btn-mic');
-    await p.selectOption('#cv-mode', 'open');
+    // Out of sight on computers: the sound panel has the same choice
+    await p.locator('#cv-mode').selectOption('open', { force: true });
   }
   // Received sound, not just a connection: the audio bytes keep growing on both sides
   const heard = (page: Page) => page.evaluate(async () => {

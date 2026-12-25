@@ -1,6 +1,7 @@
 import { BotBrain, BotMove, parseTableTalk } from './BotBrain';
 import { PhaseTimings, normalizeTimings } from '../../shared/phaseTimings.mjs';
 import type { RoleDeck } from '../../shared/roleDeck.mjs';
+import { LAST_WORDS_SECONDS } from '../../shared/roomRules.mjs';
 import { StageId, stageFor } from './PhaseSchedule';
 import type { RoleActionType, RoleId } from './RoleDefinitions';
 import type { ClientMatchStateView, WerewolfServerEngine } from './WerewolfServerEngine';
@@ -36,6 +37,8 @@ export class BotMatchDirector {
   /** Match time: runs `speed` times faster than real time and stands still while paused. */
   private clock = 0;
   private stage: StageId | null = null;
+  /** Whoever is about to hang, while they say their last words. */
+  private speakerId: string | null = null;
   private timings: PhaseTimings = normalizeTimings(undefined);
   private stageKey = '';
   private stageEndsAt = 0;
@@ -77,6 +80,7 @@ export class BotMatchDirector {
     this.brain = new BotBrain(this.rng);
     this.stageKey = '';
     this.stage = null;
+    this.speakerId = null;
     this.paused = false;
     this.active = true;
   }
@@ -114,12 +118,13 @@ export class BotMatchDirector {
   }
 
   /** The timed stage now running, for the banner. Null while voting (it has its own clock). */
-  public currentStage(): { id: StageId; msLeft: number; seconds: number } | null {
+  public currentStage(): { id: StageId; msLeft: number; seconds: number; speakerId: string | null } | null {
     if (!this.active || !this.stage) return null;
     return {
       id: this.stage,
       msLeft: Math.max(0, this.stageEndsAt - this.clock),
-      seconds: this.timings[this.stage],
+      seconds: this.stage === 'last_words' ? LAST_WORDS_SECONDS : this.timings[this.stage],
+      speakerId: this.speakerId,
     };
   }
 
@@ -147,13 +152,16 @@ export class BotMatchDirector {
     const elapsed = this.lastTick ? now - this.lastTick : 0;
     this.lastTick = now;
     if (!this.active) return;
+    // The engine times a vote in real time: keep it in step with this match's own clock
+    const waiting = this.paused || Boolean(this.hooks.isBusy?.());
+    this.engine.shiftVoteDeadline(waiting ? elapsed : elapsed * (1 - this.speed));
     const view = this.humanView();
     // Another tool (Role Lab, demo...) replaced the match
     if (!view.players.some((p) => this.isBot(p.playerId))) {
       this.active = false;
       return;
     }
-    if (this.paused || this.hooks.isBusy?.()) return;
+    if (waiting) return;
     this.clock += elapsed * this.speed;
     if (view.phase === 'LOBBY' || view.phase === 'ROLE_REVEAL') return;
     if (this.engine.isChiefElectionDue()) {
@@ -189,8 +197,9 @@ export class BotMatchDirector {
   private enterStage(view: ClientMatchStateView): void {
     const bots = view.players.filter((p) => p.isAlive && this.isBot(p.playerId)).map((p) => p.playerId);
     this.queue = this.shuffled(bots);
-    this.stage = stageFor(view.phase, view.nightStep);
-    this.stageEndsAt = this.clock + (this.stage ? this.timings[this.stage] * 1000 : 0);
+    const stage = stageFor(view.phase, view.nightStep);
+    this.stage = stage;
+    this.stageEndsAt = this.clock + (stage ? this.timings[stage] * 1000 : 0);
     this.after(3000, 6000);
 
     if (view.phase === 'NIGHT') {
@@ -261,10 +270,13 @@ export class BotMatchDirector {
   }
 
   private tickVote(view: ClientMatchStateView, now: number): void {
-    if (this.engine.isDayVoteExpired(now)) {
-      this.engine.expireDayVote(now);
+    if (this.speakerId) {
+      if (this.clock < this.stageEndsAt) return;
+      this.speakerId = null;
+      this.stage = null;
       return this.hooks.resolveVote();
     }
+    if (this.engine.isDayVoteExpired(now)) return this.endVote(view, now);
     if (this.clock < this.nextAt) return;
     const id = this.queue.shift();
     if (id) {
@@ -277,7 +289,22 @@ export class BotMatchDirector {
       this.hooks.changed();
       return;
     }
-    if (this.pendingHumanActions(view).length === 0) this.hooks.resolveVote();
+    if (this.pendingHumanActions(view).length === 0) this.endVote(view, now);
+  }
+
+  /** Counts the votes, after the last words of the condemned when the room wants them. */
+  private endVote(view: ClientMatchStateView, now: number): void {
+    const speaker = view.players.find((p) => p.playerId === (this.engine.rules.lastWords ? this.engine.condemnedNow() : null));
+    if (!speaker) {
+      if (this.engine.isDayVoteExpired(now)) this.engine.expireDayVote(now);
+      return this.hooks.resolveVote();
+    }
+    this.engine.expireDayVote(now);
+    this.speakerId = speaker.playerId;
+    this.stage = 'last_words';
+    this.stageEndsAt = this.clock + LAST_WORDS_SECONDS * 1000;
+    if (this.isBot(speaker.playerId)) this.hooks.say(speaker, this.brain.lastWords());
+    this.hooks.changed();
   }
 
   /** Hunter's last shot or the dead chief naming a successor. */

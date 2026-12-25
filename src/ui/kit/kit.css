@@ -105,7 +105,7 @@ textarea.k-input { min-height: 78px; resize: vertical; }
 .k-noteCard .k-acts { grid-column: 1 / -1; margin-top: 7px; }
 .k-noteCard .k-acts .k-btn { flex: 1; }
 /* In the lobby the left holds the logo and the play buttons; the shelf on the right is free */
-body:has(#app.hidden) .k-notes { left: auto; right: calc(20px + env(safe-area-inset-right)); top: 112px; }
+body:has(#app.hidden) .k-notes { left: auto; right: calc(20px + env(safe-area-inset-right)); top: max(112px, 15.4vh); }
 body:has(#app.hidden) .k-noteCard { animation-name: k-in-right; }
 @keyframes k-in-right { from { opacity: 0; transform: translateX(16px); } }
 @keyframes k-in { from { opacity: 0; transform: translateX(-16px); } }
@@ -116,8 +116,8 @@ body:has(#app.hidden) .k-noteCard { animation-name: k-in-right; }
   .k-modal .dtl-dialog-close { top: 6px; right: 8px; }
   .k-tabs { margin-bottom: 8px; }
   .k-tabs button { padding: 4px; font-size: 12.5px; }
-  body:has(#app.hidden) .k-notes { top: 58px; right: 10px; }
   .k-notes { top: 50px; left: 10px; width: min(290px, calc(100vw - 20px)); }
+  body:has(#app.hidden) .k-notes { top: 58px; right: 10px; width: clamp(236px, 36vw, 290px); }
   .k-noteCard { padding: 7px 9px; grid-template-columns: 34px minmax(0, 1fr); font-size: 12.5px; }
   .k-noteCard > .k-ico { width: 34px; height: 34px; }
 }

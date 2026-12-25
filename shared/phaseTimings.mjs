@@ -15,7 +15,7 @@ export const PHASE_TIMINGS = Object.freeze({
   witch: { fast: 12, seconds: 20, long: 35, ...NIGHT },
   pied_piper: { fast: 10, seconds: 15, long: 25, ...NIGHT },
   election: { fast: 20, seconds: 30, long: 45, ...DAY },
-  discussion: { fast: 40, seconds: 60, long: 120, ...DAY },
+  discussion: { fast: 60, seconds: 120, long: 180, ...DAY },
   vote: { fast: 30, seconds: 60, long: 90, ...DAY },
   hunter: { fast: 10, seconds: 15, long: 25, ...NIGHT },
   chief: { fast: 10, seconds: 15, long: 25, ...NIGHT },

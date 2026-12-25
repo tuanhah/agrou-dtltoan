@@ -1,3 +1,4 @@
+import { MAP_TEXT } from '@/effects/mapText';
 import Phaser from 'phaser';
 import { SoundFXManager } from '@/audio/SoundFXManager';
 import { Character } from '@/characters/Character';
@@ -77,7 +78,7 @@ export class VFXManager {
 
     this.interactPrompt = scene.add
       .text(0, 0, 'Press E to Sit', {
-        fontFamily: 'Inter, system-ui, sans-serif',
+        ...MAP_TEXT,
         fontSize: '11px',
         fontStyle: 'bold',
         color: '#fef3c7',
@@ -1472,7 +1473,7 @@ export class VFXManager {
 
     const txt = this.scene.add
       .text(0, 0, text, {
-        fontFamily: 'Inter, system-ui, sans-serif',
+        ...MAP_TEXT,
         fontSize: '12px',
         fontStyle: 'bold',
         color: '#1e293b',
@@ -1491,7 +1492,6 @@ export class VFXManager {
     bg.lineStyle(2, 0x334155, 0.9);
     bg.fillRoundedRect(-w / 2, -h / 2, w, h, 10);
     bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 10);
-    bg.fillStyle(0xffffff, 0.96);
     bg.fillTriangle(-5, h / 2 - 1, 5, h / 2 - 1, 0, h / 2 + 7);
     bg.lineBetween(-5, h / 2, 0, h / 2 + 7);
     bg.lineBetween(5, h / 2, 0, h / 2 + 7);

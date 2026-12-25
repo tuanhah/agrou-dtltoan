@@ -4,7 +4,8 @@ import { CharacterPlayground } from '@/scenes/CharacterPlayground';
 import { exposeForDev, isDevToolsEnabled } from '@/dev/devMode';
 import type { ClientMatchEngine } from '@/online/ClientMatchEngine';
 import type { MatchCommand } from '@/online/protocol';
-import { buildPrivateJournal, currentSkill, deriveSkillHudStatus, isLastActWindow, renderSkillHudV2 } from './SkillHudV2';
+import { latestNews, SKILL_DONE_EVENT } from './NightCardModel';
+import { buildPrivateJournal, currentSkill, deriveSkillHudStatus, doneLine, isLastActWindow, renderSkillHudV2 } from './SkillHudV2';
 import { ClientAnimationDeduplicator } from '@/werewolf/RoleAbilitySync';
 import { ROLE_DEFINITIONS, RoleActionType, RoleId } from '@/werewolf/RoleDefinitions';
 import {
@@ -880,7 +881,7 @@ export function mountRoleSkillMenu(
             isRecommended: c.recommended,
             isBlocked: !c.valid,
             label: isSelected
-              ? '✓ Mục tiêu kỹ năng'
+              ? '✓ Đã chọn'
               : c.recommended
                 ? activeSkillId === 'white_wolf_kill'
                   ? '❄️ Sói đồng đội'
@@ -1037,6 +1038,7 @@ export function mountRoleSkillMenu(
     }
 
     const submittedSkillId = item.skillId;
+    const done = doneLine(submittedSkillId, namesOf(engine.getClientView(activeViewerId), selectedTargetIds));
     cancelTargeting();
 
     // Strictly local gradual vision-opening effect ONLY for Little Girl!
@@ -1059,13 +1061,8 @@ export function mountRoleSkillMenu(
         );
       }
     } else {
-      const seen = submittedSkillId === 'seer_inspect' ? engine.getClientView(activeViewerId).seerResults.at(-1) : null;
-      if (seen) {
-        const [name] = namesOf(engine.getClientView(activeViewerId), [seen.targetId]);
-        setFeedback(`${name}: ${seen.isWerewolfFaction ? 'PHE MA SÓI' : 'không phải Ma Sói'}. Chỉ bạn thấy.`, seen.isWerewolfFaction ? 'err' : 'ok');
-      } else {
-        setFeedback(`✓ Đã ghi nhận "${item.labelVi}".`, 'ok');
-      }
+      setFeedback(done, 'ok');
+      window.dispatchEvent(new CustomEvent(SKILL_DONE_EVENT, { detail: done }));
     }
 
     render();
@@ -1278,10 +1275,10 @@ export function mountRoleSkillMenu(
 
   /** Public announcements (dawn, night, hanging) live in their own toast, never in the journal. */
   const showPublicAnnouncement = (view: ClientMatchStateView) => {
-    const key = `${view.matchId}:${view.publicLog.length}`;
+    const key = `${view.matchId}:${latestNews(view.publicLog)}`;
     if (key === lastPublicKey) return;
     lastPublicKey = key;
-    const text = view.publicLog.at(-1);
+    const text = view.publicLog[latestNews(view.publicLog)];
     if (!text) return;
     if (text.includes('được bầu làm Trưởng Làng') || text.includes('được trao lại chức Trưởng Làng')) {
       dtlAudio.playPhase('mayor_elected');
@@ -1510,12 +1507,6 @@ export function mountRoleSkillMenu(
       feedbackText = '';
       render();
     });
-    container
-      .querySelector<HTMLSelectElement>('[data-shv2-target-select]')
-      ?.addEventListener('change', (e) => {
-        const id = (e.target as HTMLSelectElement).value;
-        if (id) pickTargetById(id);
-      });
     container.querySelectorAll<HTMLButtonElement>('[data-shv2-skip]').forEach((btn) => {
       btn.addEventListener('click', () => skipSkillById(btn.dataset.shv2Skip as RoleMenuSkillId));
     });

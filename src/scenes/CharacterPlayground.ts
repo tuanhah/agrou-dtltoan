@@ -34,6 +34,7 @@ import {
 import { WorldEnvironmentManager } from '@/world/WorldEnvironmentManager';
 import { SeatGhostLayer, SeatGhostSource } from '@/world/SeatGhostLayer';
 import { IS_TOUCH } from '@/ui/touchScreen';
+import { textScale } from '@/ui/PlayerPrefs';
 import { InteractionFeedback, InteractionManager } from '@/interactions/InteractionManager';
 import { SeatDefinition, SeatManager } from '@/interactions/SeatManager';
 import { SocialInteractionManager } from '@/interactions/SocialInteractionManager';
@@ -419,13 +420,13 @@ export class CharacterPlayground extends Phaser.Scene {
   public updateCameraViewport(): void {
     if (!this.cameras || !this.cameras.main) return;
     const cam = this.cameras.main;
-    // The page gives the canvas a 16:9 slot between the HUD panels, so the whole map always fits it
+    // The page gives the canvas a 16:9 slot (MapPan.ts places it behind the panels), so the whole map always fits it
     const zoom = Math.min(this.scale.width / this.worldWidth, this.scale.height / this.worldHeight);
     cam.setZoom(Math.max(0.1, zoom));
     cam.centerOn(this.worldWidth / 2, this.worldHeight / 2);
-    // On a phone the whole village is some 450px wide: names grow against the zoom to stay readable
+    // On a phone the whole village is some 450px wide: names grow against the zoom to stay readable; on a laptop a little
     const pageZoom = zoom * this.scale.zoom;
-    Character.labelScale = pageZoom < 0.42 ? Math.min(2.3, 0.62 / pageZoom) : 1;
+    Character.labelScale = textScale() * (pageZoom < 0.42 ? Math.min(2.3, 0.62 / pageZoom) : Math.max(1, Math.min(1.3, 1.08 / pageZoom)));
   }
 
   public setTelemetryListener(cb: (t: PlaygroundTelemetry) => void): void {
@@ -746,11 +747,9 @@ export class CharacterPlayground extends Phaser.Scene {
     const candidates = this.getAllSelectableActors()
       .filter((a) => a.playerId !== excludeActorId)
       .sort((a, b) => b.y - a.y);
-    return (
-      candidates.find(
-        (p) => Math.abs(worldX - p.x) <= 42 && worldY >= p.y - 108 && worldY <= p.y + 18
-      ) ?? null
-    );
+    const onBody = (p: Character) => Math.abs(worldX - p.x) <= 42 && worldY >= p.y - 108 && worldY <= p.y + 18;
+    // The name first: it may hang in front of a neighbour
+    return candidates.find((p) => p.nameplateHitZone.getBounds().contains(worldX, worldY)) ?? candidates.find(onBody) ?? null;
   }
 
   /**

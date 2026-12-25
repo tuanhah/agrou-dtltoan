@@ -78,6 +78,7 @@ test('friends, an invitation into a private room of 4, and the player menu', asy
   await expect.poll(() => page.evaluate((id) => Boolean((window as any).__PLAYGROUND_SCENE__.remotePlayers.get(id)), an.id)).toBe(true);
 
   // Menu from the list, then sound for this one player only
+  await page.click('#gh-open-roster');
   await page.click(`.gh-seat[data-id="${an.id}"]`);
   const menu = page.locator('#player-menu');
   await expect(menu).toContainText(an.id);
@@ -105,6 +106,7 @@ test('friends, an invitation into a private room of 4, and the player menu', asy
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // Report, once
+  await page.click('#gh-open-roster');
   await page.click(`.gh-seat[data-id="${an.id}"]`);
   await menu.locator('[data-do=report]').click();
   await page.locator('#dtl-report input[value=spam]').check();

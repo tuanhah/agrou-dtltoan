@@ -59,7 +59,7 @@ export interface JournalController {
 }
 
 /** A private notebook laid over the player list, so the map and the buttons under it stay usable. */
-export function mountJournal(engine: ClientMatchEngine, deps: { me: string; sidebar: HTMLElement; getAccountId: () => string | null; button: HTMLElement }): JournalController {
+export function mountJournal(engine: ClientMatchEngine, deps: { me: string; getAccountId: () => string | null; button: HTMLElement }): JournalController {
   const el = document.createElement('section');
   el.id = 'dtl-journal';
   el.className = 'jr';
@@ -145,14 +145,6 @@ export function mountJournal(engine: ClientMatchEngine, deps: { me: string; side
     }
     paint();
   };
-  /** Exactly over the side column; on small screens, where that is a drawer, a drawer of its own. */
-  const fit = () => {
-    const box = deps.sidebar.getBoundingClientRect();
-    const beside = box.width > 0 && window.matchMedia('(min-width: 1001px) and (min-height: 561px)').matches;
-    const width = Math.max(box.width, 372);
-    el.style.cssText = beside ? `left:${box.right - width}px;top:${box.top}px;width:${width}px;bottom:${window.innerHeight - box.bottom}px` : '';
-  };
-  window.addEventListener('resize', () => { if (!el.hidden) fit(); });
   const close = () => {
     if (saveTimer) flush();
     el.hidden = true;
@@ -163,7 +155,6 @@ export function mountJournal(engine: ClientMatchEngine, deps: { me: string; side
     if (!el.hidden) return close();
     if (!shown) return;
     el.hidden = false;
-    fit();
     deps.button.setAttribute('aria-pressed', 'true');
     paint();
   };

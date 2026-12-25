@@ -10,6 +10,15 @@ export interface StageClock {
   paused: boolean;
   /** The local player still has something to do in this stage. */
   yourTurn: boolean;
+  /** Name of the only person who may speak now. */
+  speaker?: string;
+  /** Night 1 without a victim: the wolves only meet */
+  calmNight?: boolean;
+}
+
+function callLine(stage: StageId, { speaker, calmNight }: StageClock): string {
+  if (speaker) return `${speaker}, hãy nói lời cuối với cả làng.`;
+  return calmNight && stage === 'werewolves' ? 'Ma Sói dậy đi, hãy nhận mặt nhau.' : STAGES[stage].callVi;
 }
 
 /** Narrator line at the top of the map: who is called, what for, and the order of the night. */
@@ -42,11 +51,11 @@ export function mountPhaseBanner(root: HTMLElement): {
       shownKey = '';
       return;
     }
-    const key = `${stage}|${order.join()}`;
+    const key = `${stage}|${clock.speaker ?? ''}|${order.join()}`;
     if (key !== shownKey) {
       shownKey = key;
       icon.src = STAGES[stage].icon;
-      text.textContent = STAGES[stage].callVi;
+      text.textContent = callLine(stage, clock);
       const current = order.indexOf(stage);
       orderEl.innerHTML = order
         .map((id, i) => {

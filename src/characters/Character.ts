@@ -137,7 +137,7 @@ export class Character extends Phaser.GameObjects.Container {
   private puppetCrownImage?: Phaser.GameObjects.Image;
   private mayorTooltip: Phaser.GameObjects.Container;
   private mayorTooltipVisible = false;
-  private nameplateHitZone: Phaser.GameObjects.Zone;
+  public nameplateHitZone: Phaser.GameObjects.Zone;
   private nameplateBg: Phaser.GameObjects.Graphics;
   private waveBarsGfx: Phaser.GameObjects.Graphics;
   private badgeId: string | null = null;
@@ -231,10 +231,12 @@ export class Character extends Phaser.GameObjects.Container {
     const labelText = this.isSimulated ? `[SIM] ${this.displayName}` : this.displayName;
     this.nameLabel = scene.add
       .text(0, -11, labelText, {
-        fontFamily: 'Inter, system-ui, sans-serif',
-        fontSize: '11.5px',
-        fontStyle: 'bold',
+        fontFamily: '"DTL UI", system-ui, sans-serif',
+        fontSize: '12.5px',
+        fontStyle: '800',
         color: this.isSimulated ? '#fef3c7' : '#fff5da',
+        // The map is drawn larger than its own size on big screens
+        resolution: 3,
       })
       .setOrigin(0.5, 0.5);
 

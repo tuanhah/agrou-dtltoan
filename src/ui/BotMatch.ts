@@ -6,6 +6,9 @@ import { BotMatchDirector } from '@/werewolf/BotMatchDirector';
 import { getRoomConfig } from '@/werewolf/RoomConfig';
 import { ROOM_PLAYERS } from '../../shared/phaseTimings.mjs';
 import { deckProblem, deckSummary } from '../../shared/roleDeck.mjs';
+import { RoomRules, engineRules } from '../../shared/roomRules.mjs';
+import { readRoomRules, roomRulesHtml } from './RoomRules';
+import './match-extras.css';
 import { PLAYABLE_BASE_ROLES, ROLE_DEFINITIONS, RoleId } from '@/werewolf/RoleDefinitions';
 import type { ChatVoiceHudController } from './ChatVoiceHud';
 import type { StageClock } from './PhaseBanner';
@@ -48,6 +51,8 @@ export function mountBotMatch(
   const sandboxStrictOrder = engine.rules.strictNightTurnOrder;
   const sandboxVoteSeconds = engine.rules.dayVoteDurationSeconds;
   let lastSetup: { seats: number; role?: RoleId } = { seats: 8 };
+  /** Rules picked in the setup; the room's own until then. */
+  let pickedRules: RoomRules | null = null;
 
   const modal = document.createElement('div');
   modal.className = 'ww-deck-modal bot-modal hidden';
@@ -87,6 +92,7 @@ export function mountBotMatch(
     document.body.classList.remove('bot-match');
     engine.rules.callEveryDealtRole = false;
     engine.rules.dayVoteDurationSeconds = sandboxVoteSeconds;
+    Object.assign(engine.rules, engineRules(null));
     engine.setStrictNightTurnOrder(sandboxStrictOrder);
     skillMenu.setHostBarContent(null);
   }
@@ -96,12 +102,15 @@ export function mountBotMatch(
     const stage = director.isActive() ? director.currentStage() : null;
     if (!stage) return null;
     const view = director.humanView();
+    const { speakerId } = stage;
     return {
       stage: stage.id,
+      calmNight: view.calmNight,
+      speaker: view.players.find((p) => p.playerId === speakerId)?.displayName,
       msLeft: stage.msLeft,
       seconds: stage.seconds,
       paused: director.paused,
-      yourTurn: view.phase !== 'DAY_DISCUSSION' && director.pendingHumanActions(view).length > 0,
+      yourTurn: speakerId ? speakerId === humanId : view.phase !== 'DAY_DISCUSSION' && director.pendingHumanActions(view).length > 0,
     };
   };
 
@@ -145,6 +154,7 @@ export function mountBotMatch(
     scene.judgmentScene.cancel();
     skillMenu.cancelTargeting();
     deps.revealAndStart(() => {
+      Object.assign(engine.rules, engineRules(pickedRules ?? room.rules));
       const displayName = deps.getUser?.()?.displayName?.trim() || 'Bạn';
       director.start(
         { displayName, gender: scene.player.characterId === 'female' ? 'female' : 'male' },
@@ -159,7 +169,7 @@ export function mountBotMatch(
   };
 
   const openSetup = () => {
-    const { deck, maxPlayers } = getRoomConfig();
+    const { deck, maxPlayers, rules } = getRoomConfig();
     const top = maxPlayers ?? ROOM_PLAYERS.max;
     const seatOptions = Array.from({ length: top - ROOM_PLAYERS.min + 1 }, (_, i) => ROOM_PLAYERS.min + i).filter(
       (n) => !deck || !deckProblem(deck, n)
@@ -186,6 +196,7 @@ export function mountBotMatch(
           ).join('')}</select>
         </label>
         ${deck ? '<p>Ván này dùng đội hình chủ phòng đã chọn. Bớt người thì bớt Dân Làng.</p>' : ''}
+        <details class="bot-rules"><summary>Luật thêm (tùy chọn)</summary>${roomRulesHtml(pickedRules ?? rules)}</details>
         <p>Bot hiểu các câu đơn giản trong khung chat, ví dụ: “Khoa là sói”, “mình soi Vy là sói”, “Huy vô tội”.</p>
         <div class="bot-actions">
           <button type="button" class="btn select-btn" id="bot-start">Bắt đầu</button>
@@ -196,6 +207,7 @@ export function mountBotMatch(
     modal.querySelector('#bot-start')?.addEventListener('click', () => {
       const seats = Number((modal.querySelector('#bot-seats') as HTMLSelectElement).value);
       const role = (modal.querySelector('#bot-role') as HTMLSelectElement).value as RoleId | '';
+      pickedRules = readRoomRules(modal);
       start(seats, role || undefined);
     });
   };

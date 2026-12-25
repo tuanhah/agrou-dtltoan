@@ -1,3 +1,4 @@
+import { fullscreenButton } from './Fullscreen';
 import { dtlAudio } from '@/audio/DtlAudioEngine';
 import { exposeForDev } from '@/dev/devMode';
 import {
@@ -28,6 +29,7 @@ import {
   mountDtlLobbyModals,
   renderPortraitMarkup,
 } from './DtlLobbyModals';
+import { narratorWanted, setNarratorWanted } from '@/audio/Narrator';
 import { cinematicsWanted, setCinematicsWanted } from './Cinematics';
 import { handbookSeen, markHandbookSeen, openHandbook } from './Handbook';
 import { closeGameModals, gameIconButton, showNote } from './kit/kit';
@@ -35,6 +37,7 @@ import { mountNoticeBoard } from './NoticeBoard';
 import { SocialUI, mountSocialUI } from './SocialUI';
 import { openVoicePanel } from './VoiceSettingsPanel';
 import { createRoomSync } from './RoomSync';
+import { bindPlayerPrefs, playerPrefsHtml } from './PlayerPrefs';
 import type { ByeReason } from '@/online/protocol';
 
 export type DtlPreGameRoute = 'title' | 'login' | 'register' | 'lobby' | 'game';
@@ -300,6 +303,7 @@ export function mountDtlTitleScreen(
     root.innerHTML = `
       <section class="dtl-welcome" aria-label="Màn hình chính DTL">
         <div class="dtl-welcome-head">
+          ${fullscreenButton('dtl-icon-btn lg')}
           <button type="button" class="dtl-icon-btn lg" id="dtl-btn-settings" aria-label="Cài đặt" title="Cài đặt">
             <img src="${getDtlIconPath('settings')}" alt="" />
           </button>
@@ -438,6 +442,7 @@ export function mountDtlTitleScreen(
           </button>
 
           ${gameIconButton({ label: 'Cẩm nang làng', tile: 'guide', className: 'dtl-icon-btn', attrs: 'id="dtl-lobby-guide"' })}
+          ${fullscreenButton('dtl-icon-btn')}
           <button type="button" class="dtl-icon-btn" id="dtl-lobby-settings-open" aria-label="Cài đặt" title="Cài đặt">
             <img src="${getDtlIconPath('settings')}" alt="" />
           </button>
@@ -584,7 +589,7 @@ export function mountDtlTitleScreen(
       return;
     }
     const warning = activeRoom?.matchActive
-      ? 'Ván đang diễn ra. Khi bạn rời đi, nhân vật của bạn sẽ bỏ lượt và bỏ phiếu trống cho tới hết ván.'
+      ? 'Ván đang diễn ra. Khi bạn rời đi, nhân vật của bạn sẽ bỏ lượt và bỏ phiếu trống cho tới hết ván. Nếu còn sống mà bỏ đi, bạn không được tính thắng và không nhận xu.'
       : activeRoom?.isHost
         ? 'Bạn là chủ phòng. Khi bạn rời đi, quyền chủ phòng chuyển cho người khác.'
         : undefined;
@@ -664,6 +669,11 @@ export function mountDtlTitleScreen(
         </div>
 
         <label class="dtl-switch-row">
+          <span>Giọng quản trò</span>
+          <input type="checkbox" class="dtl-switch" id="dtl-set-narrator" ${narratorWanted() ? 'checked' : ''} />
+        </label>
+
+        <label class="dtl-switch-row">
           <span>Giảm chuyển động</span>
           <input type="checkbox" class="dtl-switch" id="dtl-set-reduced" ${reducedMotion ? 'checked' : ''} />
         </label>
@@ -672,6 +682,8 @@ export function mountDtlTitleScreen(
           <span>Cảnh chuyển trong ván</span>
           <input type="checkbox" class="dtl-switch" id="dtl-set-scenes" ${cinematicsWanted() ? 'checked' : ''} />
         </label>
+
+        ${playerPrefsHtml()}
 
         <button type="button" class="dtl-wood-btn brown" style="max-width:320px;margin:14px auto 0;font-size:20px;" id="dtl-set-voice">MIC &amp; ÂM THANH</button>
         ${
@@ -755,9 +767,11 @@ export function mountDtlTitleScreen(
     testAudioBtn?.addEventListener('click', () => {
       dtlAudio.playPhase('mayor_elected');
     });
+    settingsModal.querySelector<HTMLInputElement>('#dtl-set-narrator')?.addEventListener('change', (e) => setNarratorWanted((e.target as HTMLInputElement).checked));
     settingsModal.querySelector<HTMLInputElement>('#dtl-set-scenes')?.addEventListener('change', (e) => {
       setCinematicsWanted((e.target as HTMLInputElement).checked);
     });
+    bindPlayerPrefs(settingsModal);
     redCb?.addEventListener('change', () => {
       reducedMotion = Boolean(redCb.checked);
       persistSettings();

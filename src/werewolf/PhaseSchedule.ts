@@ -1,7 +1,9 @@
 import type { MatchPhase, NightStepId } from './WerewolfServerEngine';
 
 /** A timed part of the match, in the order the narrator calls them. */
-export type StageId = NightStepId | 'election' | 'discussion' | 'hunter' | 'chief';
+export type TimedStageId = NightStepId | 'election' | 'discussion' | 'hunter' | 'chief';
+/** `last_words` has a fixed length; the others are set per room. */
+export type StageId = TimedStageId | 'last_words';
 
 export interface StageInfo {
   titleVi: string;
@@ -51,6 +53,10 @@ export const STAGES: Record<StageId, StageInfo> = {
     titleVi: 'Thảo luận', icon: '/assets/chat-voice-v1/chat.png',
     callVi: 'Trời sáng rồi, cả làng hãy cùng tìm Ma Sói.',
   },
+  last_words: {
+    titleVi: 'Lời trăn trối', icon: '/assets/chat-voice-v1/chat.png',
+    callVi: 'Hãy nghe lời cuối của người sắp rời làng.',
+  },
   hunter: {
     titleVi: 'Thợ Săn', icon: `${ITEMS}/hunter_bow.png`,
     callVi: 'Thợ Săn đã ngã xuống, hãy bắn phát súng cuối.',
@@ -62,7 +68,7 @@ export const STAGES: Record<StageId, StageInfo> = {
 };
 
 /** The timed stage for a phase; null when nothing here times it (voting has its own clock). */
-export function stageFor(phase: MatchPhase, nightStep: NightStepId | null): StageId | null {
+export function stageFor(phase: MatchPhase, nightStep: NightStepId | null): TimedStageId | null {
   switch (phase) {
     case 'NIGHT':
       return nightStep;

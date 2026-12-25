@@ -11,6 +11,7 @@ import { openHandbook } from './Handbook';
 import { mountJournal } from './Journal';
 import { closeGameModals } from './kit/kit';
 import { mountMapPan } from './MapPan';
+import { mountNightCard } from './NightCard';
 import { PlayerMenuController, mountPlayerMenu } from './PlayerMenu';
 import { mountWerewolfRoleUI } from './RoleCardSystem';
 import type { SocialUI } from './SocialUI';
@@ -67,7 +68,7 @@ export function mountPlaygroundUI(
   });
   const $ = (id: string) => shell.root.querySelector<HTMLElement>(`#${id}`)!;
   const journal = mountJournal(ui.engine, {
-    me, sidebar: shell.sidebar, button: $('gh-journal'), getAccountId: () => hooks.getUser()?.userId ?? null,
+    me, button: $('gh-journal'), getAccountId: () => hooks.getUser()?.userId ?? null,
   });
   hud = mountGameHud(shell, scene, {
     net, engine: ui.engine, skillMenu: ui.skillMenu, botMatch: ui.botMatch, chat,
@@ -78,11 +79,15 @@ export function mountPlaygroundUI(
   playerMenu = mountPlayerMenu(scene, {
     net, engine: ui.engine, skillMenu: ui.skillMenu, votingHud: ui.votingHud, socialUI: hooks.social, journal, toast: hooks.notify,
   });
+  const nightCard = mountNightCard(shell.root, { engine: ui.engine, skillMenu: ui.skillMenu });
   cinematics = mountCinematics(shell.mapUi, scene, {
     engine: ui.engine, net, getViewer: () => ui.skillMenu.getActiveViewerId(), getStage: () => hud?.stage() ?? null, onDone: () => ui.syncAll(),
   });
   // Night turns change on the clock, not only with a message
-  window.setInterval(() => cinematics?.sync(), 250);
+  window.setInterval(() => {
+    cinematics?.sync();
+    nightCard.sync();
+  }, 250);
   $('gh-friends').addEventListener('click', hooks.social.openFriends);
   $('gh-guide').addEventListener('click', () => openHandbook({ playWithBots: net?.inRoom ? undefined : () => ui.botMatch.openSetup() }));
   hooks.social.setBusyCheck(() => scene.judgmentScene.isActive() || holdsDialogs());
